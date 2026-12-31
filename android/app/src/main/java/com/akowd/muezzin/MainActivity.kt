@@ -20,6 +20,8 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
@@ -27,11 +29,16 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.util.Locale
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONArray
 import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private lateinit var root: FrameLayout
     private var pendingLocation = false
     private var pendingExactAlarm = false
     private var locationListener: LocationListener? = null
@@ -50,14 +57,13 @@ class MainActivity : Activity() {
         fun setBars(hex: String, lightBars: Boolean) {
             runOnUiThread {
                 try {
-                    val c = Color.parseColor(hex)
-                    window.statusBarColor = c
-                    window.navigationBarColor = c
-                    @Suppress("DEPRECATION")
-                    window.decorView.systemUiVisibility = if (lightBars)
-                        View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                    else 0
+                    // Bars stay transparent; the root behind them carries
+                    // the theme colour, and insets padding keeps the page
+                    // itself clear of the status/navigation bars.
+                    if (::root.isInitialized) root.setBackgroundColor(Color.parseColor(hex))
+                    val ctrl = WindowInsetsControllerCompat(window, window.decorView)
+                    ctrl.isAppearanceLightStatusBars = lightBars
+                    ctrl.isAppearanceLightNavigationBars = lightBars
                 } catch (e: Exception) { }
             }
         }
@@ -80,10 +86,16 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Light status/navigation bars to match the light theme.
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility =
-            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        // targetSdk 35 draws edge-to-edge: the page used to run under the
+        // battery/network status bar because env(safe-area-inset-top) is
+        // not delivered to this WebView. Take the real system-bar insets
+        // natively and pad the root, so nothing overlaps the top bar.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        val ctrl = WindowInsetsControllerCompat(window, window.decorView)
+        ctrl.isAppearanceLightStatusBars = true
+        ctrl.isAppearanceLightNavigationBars = true
 
         web = WebView(this)
         web.settings.javaScriptEnabled = true
@@ -129,7 +141,17 @@ class MainActivity : Activity() {
             }
         }
         web.addJavascriptInterface(Bridge(), "AndroidBridge")
-        setContentView(web)
+        root = FrameLayout(this)
+        root.setBackgroundColor(Color.parseColor("#f8f2e2"))
+        root.addView(web, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        setContentView(root)
+        ViewCompat.requestApplyInsets(root)
         web.loadUrl("file:///android_asset/index.html")
 
         // One combined permission request. Separate back-to-back requests

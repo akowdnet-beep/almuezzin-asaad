@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.graphics.BitmapFactory
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.IBinder
@@ -42,7 +43,9 @@ class ReminderReceiver : BroadcastReceiver() {
         val notif = Notification.Builder(context, "reminder")
             .setContentTitle("اقترب وقت صلاة $name")
             .setContentText("بعد $mins دقائق يؤذَّن لصلاة $name بصوت المؤذن اسعد السر رحمه الله")
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_stat_asaad)
+            .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
+            .setColor(0xFF1E6B4A.toInt())
             .setContentIntent(openPi)
             .setAutoCancel(true)
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
@@ -85,7 +88,9 @@ class AdhanService : Service() {
         val notif = Notification.Builder(this, "adhan")
             .setContentTitle("حان وقت صلاة $name")
             .setContentText("الأذان بصوت المؤذن اسعد السر رحمه الله")
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_stat_asaad)
+            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            .setColor(0xFF1E6B4A.toInt())
             .setContentIntent(openPi)
             .addAction(Notification.Action.Builder(null, "إيقاف الأذان", stopPi).build())
             .setOngoing(true)
