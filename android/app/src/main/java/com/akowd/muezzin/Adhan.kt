@@ -19,10 +19,45 @@ import android.os.PowerManager
 
 class AdhanReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val svc = Intent(context, AdhanService::class.java)
-            .putExtra("name", intent.getStringExtra("name") ?: "الصلاة")
-        if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc)
-        else context.startService(svc)
+        val name = intent.getStringExtra("name") ?: "الصلاة"
+        val svc = Intent(context, AdhanService::class.java).putExtra("name", name)
+        try {
+            if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc)
+            else context.startService(svc)
+        } catch (e: Exception) {
+            // Never lose the adhan silently: if a device ever refuses the
+            // foreground-service start from the background, raise a
+            // full-screen notification that opens the app, which then
+            // starts the adhan service itself (see MainActivity).
+            try {
+                val nm = context.getSystemService(Context.NOTIFICATION_SERVICE)
+                    as NotificationManager
+                if (Build.VERSION.SDK_INT >= 26) {
+                    nm.createNotificationChannel(NotificationChannel(
+                        "adhan", "الأذان", NotificationManager.IMPORTANCE_HIGH))
+                }
+                val openPi = PendingIntent.getActivity(
+                    context, 95,
+                    Intent(context, MainActivity::class.java)
+                        .putExtra("adhanName", name)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                val notif = Notification.Builder(context, "adhan")
+                    .setContentTitle("حان وقت صلاة $name")
+                    .setContentText("الأذان بصوت المؤذن اسعد السر رحمه الله")
+                    .setSmallIcon(R.drawable.ic_stat_asaad)
+                    .setLargeIcon(BitmapFactory.decodeResource(
+                        context.resources, R.mipmap.ic_launcher))
+                    .setColor(0xFF1E6B4A.toInt())
+                    .setContentIntent(openPi)
+                    .setFullScreenIntent(openPi, true)
+                    .setCategory(Notification.CATEGORY_ALARM)
+                    .setAutoCancel(true)
+                    .build()
+                nm.notify(2, notif)
+            } catch (e2: Exception) { }
+        }
     }
 }
 
@@ -111,6 +146,7 @@ class AdhanService : Service() {
                 setAudioAttributes(AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
                 setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 setOnCompletionListener { stopSelf() }
                 prepare()

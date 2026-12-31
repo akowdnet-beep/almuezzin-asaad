@@ -94,8 +94,26 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Full-screen fallback from AdhanReceiver: the activity is visible
+     *  now, so starting the adhan foreground service is always allowed. */
+    private fun startAdhanIfRequested(intent: Intent?) {
+        val name = intent?.getStringExtra("adhanName") ?: return
+        val svc = Intent(this, AdhanService::class.java).putExtra("name", name)
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc)
+            else startService(svc)
+        } catch (e: Exception) { }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        startAdhanIfRequested(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        startAdhanIfRequested(intent)
         // targetSdk 35 draws edge-to-edge: the page used to run under the
         // battery/network status bar because env(safe-area-inset-top) is
         // not delivered to this WebView. Take the real system-bar insets
@@ -213,11 +231,11 @@ class MainActivity : Activity() {
     }
 
     private fun maybeExactAlarmSettings() {
-        val prefs = getSharedPreferences("adhan", Context.MODE_PRIVATE)
-        if (prefs.getBoolean("exactAlarmAsked", false)) return
+        // No once-ever gate: if the permission is ever lost (update,
+        // reinstall, system change) ask again instead of silently leaving
+        // reminders inexact forever. The adhan itself no longer needs it.
         val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-            prefs.edit().putBoolean("exactAlarmAsked", true).apply()
             try {
                 startActivity(
                     Intent(
@@ -404,6 +422,26 @@ class MainActivity : Activity() {
 object Scheduler {
     fun scheduleAll(context: Context, json: String) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val prefs = context.getSharedPreferences("adhan", Context.MODE_PRIVATE)
+
+        // Cancel every alarm armed by the previous schedule first, so a
+        // changed city/time never leaves a stale alarm behind and the new
+        // list below is the only one that can fire.
+        try {
+            val old = JSONArray(prefs.getString("codes", "[]"))
+            for (i in 0 until old.length()) {
+                val entry = old.getJSONObject(i)
+                val cls = if (entry.optBoolean("r")) ReminderReceiver::class.java
+                    else AdhanReceiver::class.java
+                val oldPi = PendingIntent.getBroadcast(
+                    context, entry.getInt("c"), Intent(context, cls),
+                    PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+                )
+                if (oldPi != null) { am.cancel(oldPi); oldPi.cancel() }
+            }
+        } catch (e: Exception) { }
+
+        val codes = JSONArray()
         val arr = JSONArray(json)
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
@@ -421,15 +459,42 @@ object Scheduler {
                 context, code, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            try {
-                if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+            codes.put(JSONObject().put("c", code).put("r", isReminder))
+            if (isReminder) {
+                try {
+                    if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+                    } else {
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+                    }
+                } catch (e: SecurityException) {
                     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
-                } else {
-                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
                 }
-            } catch (e: SecurityException) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+            } else {
+                // The adhan is a real alarm clock: setAlarmClock() needs no
+                // exact-alarm permission, is never deferred by Doze or app
+                // standby, and its firing exempts the foreground service
+                // from background-start restrictions — so it sounds at its
+                // time even with the app fully closed, as in the first
+                // versions. (The old exact-alarm path silently fell back to
+                // a deferred inexact alarm whenever the exact-alarm
+                // permission was not granted, and then the adhan only
+                // sounded once the app was opened.)
+                val showPi = PendingIntent.getActivity(
+                    context, 96, Intent(context, MainActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                try {
+                    am.setAlarmClock(AlarmManager.AlarmClockInfo(t, showPi), pi)
+                } catch (e: Exception) {
+                    try {
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+                    } catch (e2: Exception) {
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+                    }
+                }
             }
         }
+        prefs.edit().putString("codes", codes.toString()).apply()
     }
 }
