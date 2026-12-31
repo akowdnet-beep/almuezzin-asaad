@@ -9,6 +9,9 @@ on:
       - 'index.html'
       - '.github/workflows/build.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,22 +25,37 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        uses: android-actions/setup-android@v3
 
-      - name: Install Gradle 8.7
+      - name: Install SDK packages
         run: |
-          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip -O /tmp/gradle.zip
-          unzip -q /tmp/gradle.zip -d /tmp
-          echo "/tmp/gradle-8.7/bin" >> $GITHUB_PATH
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Build debug APK
+      - name: Copy web app into assets
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html android/app/src/main/assets/index.html
+
+      - name: Build release APK
         working-directory: android
-        run: gradle assembleDebug --stacktrace
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk muezzin-asaad.apk
+          ls -lh muezzin-asaad.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: muezzin-asaad-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: muezzin-asaad.apk
+
+      - name: Publish APK to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: muezzin-asaad latest APK
+          files: muezzin-asaad.apk
