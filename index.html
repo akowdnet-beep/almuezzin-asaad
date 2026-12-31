@@ -141,7 +141,6 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 
 <h3>الأذان</h3>
 <button id="testBtn" class="ghost">▶ استمع للأذان</button>
-<button id="stopBtn" class="ghost" style="display:none">⏹ إيقاف</button>
 <div class="note" style="margin-top:10px">الأذان بصوت المؤذن اسعد السر رحمه الله في كل الأوقات.<br>الأوقات تُحسب فلكيًا من إحداثيات مدينتك، وقد تختلف دقيقة عن تقويم مسجدك المحلي.</div>
 </div>
 </div>
@@ -379,9 +378,12 @@ const toggles=document.getElementById('toggles');
 });
 
 const audio=document.getElementById('adhanAudio');
-document.getElementById('testBtn').onclick=()=>{audio.currentTime=0;audio.play();document.getElementById('stopBtn').style.display='block'};
-document.getElementById('stopBtn').onclick=()=>{audio.pause();document.getElementById('stopBtn').style.display='none'};
-audio.onended=()=>document.getElementById('stopBtn').style.display='none';
+const testBtn=document.getElementById('testBtn');
+function setAdhanBtn(playing){testBtn.textContent=playing?'⏹ إيقاف':'▶ استمع للأذان';}
+testBtn.onclick=()=>{if(!audio.paused){audio.pause();audio.currentTime=0;setAdhanBtn(false);return;}audio.currentTime=0;audio.play();};
+audio.onplay=()=>setAdhanBtn(true);
+audio.onpause=()=>setAdhanBtn(false);
+audio.onended=()=>setAdhanBtn(false);
 
 function fmt(h){let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){mm=0;hh=(hh+1)%24}
   const ap=hh<12?'ص':'م';let h12=hh%12;if(h12===0)h12=12;
