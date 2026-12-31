@@ -96,6 +96,7 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 #dhikrProg{text-align:center;color:var(--muted);font-size:14px;margin-top:2px}
 .dhikrBtns{display:flex;gap:10px}
 .dhikrBtns button{flex:1}
+.adhanBox{margin-top:8px}.adhanTitle{font-size:19px;font-weight:800;color:var(--primary);text-align:center}.prayerRow{padding:10px 0;border-bottom:1px solid var(--border2)}.prayerRow:last-child{border-bottom:none}.prayerHead{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700}.switchLabel{display:flex;gap:8px;align-items:center;margin:0;font-size:14px}.switchLabel input{transform:scale(1.4);accent-color:var(--primary)}.remRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--muted);flex-wrap:wrap}.remBtns{display:flex;gap:6px}.remBtn{width:auto;margin:0;padding:6px 12px;font-size:15px;border-radius:10px;background:var(--card-solid);color:var(--primary);border:1px solid var(--input-border);box-shadow:none}.remBtn.stop{font-size:13px}
 </style>
 </head>
 <body>
@@ -112,8 +113,6 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 </div>
 
 <div class="card"><table id="times"></table></div>
-
-<div class="card" id="toggles"></div>
 
 <div class="card">
 <h2>🕋 اتجاه القبلة</h2>
@@ -186,18 +185,13 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 <div class="themes" id="themes"></div>
 <div class="switch"><span>🌙 الوضع الليلي</span><input type="checkbox" id="nightToggle"></div>
 
-<h3>الأذان</h3>
-<label for="remindSel">تنبيه قبل الأذان</label>
-<select id="remindSel">
-<option value="0">بدون تنبيه</option>
-<option value="5">قبل 5 دقائق</option>
-<option value="10">قبل 10 دقائق</option>
-<option value="15">قبل 15 دقيقة</option>
-<option value="20">قبل 20 دقيقة</option>
-<option value="30">قبل 30 دقيقة</option>
-</select>
-<button id="testBtn" class="ghost">▶ استمع للأذان</button>
-<div class="note" style="margin-top:10px">الأذان بصوت المؤذن اسعد السر رحمه الله في كل الأوقات.<br>الأوقات تُحسب فلكيًا من إحداثيات مدينتك، وقد تختلف دقيقة عن تقويم مسجدك المحلي.</div>
+<h3>الصوت</h3>
+<div class="card adhanBox">
+  <div class="adhanTitle">أذان الأوقات الخمسة</div>
+  <div class="note">شرح بسيط: من هنا تشغّل الأذان أو توقفه لكل صلاة، وتضبط التذكير قبلها. التذكير الأساسي قبل 5 دقائق، ويمكنك زيادته أو إنقاصه أو إيقافه لكل صلاة على حدة.</div>
+  <button id="testBtn" class="ghost">▶ تشغيل</button>
+  <div id="toggles"></div>
+</div>
 </div>
 </div>
 
@@ -263,7 +257,7 @@ state.on=state.on||{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true};
 state.theme=state.theme||'cream'; state.night=!!state.night;
 if(state.gps===undefined)state.gps=null;
 state.manual=!!state.manual;
-if(state.remind===undefined)state.remind=10;
+if(state.remind===undefined)state.remind=5;if(!state.remindPer)state.remindPer={};ORDER.forEach(k=>{if(state.remindPer[k]===undefined)state.remindPer[k]=5;});
 if(!CITIES[state.city])state.city=0;
 function save(){localStorage.setItem('muezzin',JSON.stringify(state))}
 
@@ -363,9 +357,6 @@ document.getElementById('methodSel').value=state.method;
 document.getElementById('asrSel').value=state.asr;
 document.getElementById('methodSel').onchange=e=>{state.method=e.target.value;save();render()};
 document.getElementById('asrSel').onchange=e=>{state.asr=+e.target.value;save();render()};
-document.getElementById('remindSel').value=String(state.remind);
-document.getElementById('remindSel').onchange=e=>{state.remind=+e.target.value;save();render();
-  showPopup('تنبيه قبل الأذان',state.remind?('سيصلك تنبيه قبل كل أذان بـ'+state.remind+' دقائق.'):'أُلغي التنبيه قبل الأذان.')};
 
 const popupOverlay=document.getElementById('popupOverlay');
 function showPopup(title,msg){
@@ -448,18 +439,12 @@ gpsBtn.onclick=()=>{
     {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 };
 
-const toggles=document.getElementById('toggles');
-['fajr','dhuhr','asr','maghrib','isha'].forEach(k=>{
-  const d=document.createElement('div');d.className='switch';
-  d.innerHTML='<span>أذان '+NAMES[k]+'</span>';
-  const i=document.createElement('input');i.type='checkbox';i.checked=!!state.on[k];
-  i.onchange=()=>{state.on[k]=i.checked;save();render()};
-  d.appendChild(i);toggles.appendChild(d);
-});
+function renderToggles(){const box=document.getElementById('toggles');box.innerHTML='';if(!state.remindPer)state.remindPer={};['fajr','dhuhr','asr','maghrib','isha'].forEach(k=>{if(state.remindPer[k]===undefined)state.remindPer[k]=5;const mins=state.remindPer[k];const row=document.createElement('div');row.className='prayerRow';row.innerHTML=`<div class="prayerHead"><span>${NAMES[k]}</span><label class="switchLabel">الأذان <input type="checkbox" ${state.on[k]?'checked':''}></label></div><div class="remRow"><span>التذكير: <b>${mins>0?'قبل '+mins+' دقائق':'متوقف'}</b></span><span class="remBtns"><button type="button" class="remBtn" data-a="dec" aria-label="إنقاص التذكير">−</button><button type="button" class="remBtn" data-a="inc" aria-label="زيادة التذكير">+</button><button type="button" class="remBtn stop" data-a="stop">إيقاف</button></span></div>`;row.querySelector('input').onchange=e=>{state.on[k]=e.target.checked;save();render();};row.querySelectorAll('.remBtn').forEach(b=>b.onclick=()=>{let v=state.remindPer[k]||0;if(b.dataset.a==='inc')v=Math.min(60,v+5);else if(b.dataset.a==='dec')v=Math.max(0,v-5);else v=0;state.remindPer[k]=v;save();renderToggles();render();});box.appendChild(row);});}
+renderToggles();
 
 const audio=document.getElementById('adhanAudio');
 const testBtn=document.getElementById('testBtn');
-function setTestBtn(playing){testBtn.textContent=playing?'⏹ إيقاف':'▶ استمع للأذان'}
+function setTestBtn(playing){testBtn.textContent=playing?'⏹ إيقاف':'▶ تشغيل'}
 testBtn.onclick=()=>{
   if(audio.paused){audio.currentTime=0;audio.play();setTestBtn(true)}
   else{audio.pause();setTestBtn(false)}
@@ -623,8 +608,8 @@ function scheduleNative(){
       if(!state.on[k])continue;
       const utcMs=Date.UTC(y,mo-1,d)+ (t[k]-off)*3600000;
       if(utcMs>Date.now())list.push({t:utcMs,name:NAMES[k],type:'adhan'});
-      const rMs=utcMs-(state.remind||0)*60000;
-      if(state.remind>0&&rMs>Date.now())list.push({t:rMs,name:NAMES[k],type:'reminder',mins:state.remind});
+      const rMins=(state.remindPer&&state.remindPer[k]!==undefined)?state.remindPer[k]:5;const rMs=utcMs-rMins*60000;
+      if(rMins>0&&rMs>Date.now())list.push({t:rMs,name:NAMES[k],type:'reminder',mins:rMins});
     }
   }
   try{window.AndroidBridge.schedule(JSON.stringify(list))}catch(e){}
