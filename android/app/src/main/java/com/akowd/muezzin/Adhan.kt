@@ -91,6 +91,51 @@ class ReminderReceiver : BroadcastReceiver() {
     }
 }
 
+/** Beautiful adhkar reminder: morning / evening / sleep. Tapping it opens
+ *  the app straight on that adhkar set. */
+class AdhkarReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val kind = intent.getStringExtra("kind") ?: "morning"
+        val (title, body) = when (kind) {
+            "evening" -> "🌇 أذكار المساء" to
+                "أمسينا وأمسى الملك لله… حصّن نفسك بأذكار المساء، اضغط لقراءتها"
+            "sleep" -> "🌙 أذكار النوم" to
+                "باسمك اللهم أموت وأحيا… اختم يومك بأذكار النوم، اضغط لقراءتها"
+            else -> "🌅 أذكار الصباح" to
+                "أصبحنا وأصبح الملك لله… ابدأ يومك بأذكار الصباح، اضغط لقراءتها"
+        }
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE)
+            as NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(NotificationChannel(
+                "adhkar", "تنبيهات الأذكار", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "أذكار الصباح والمساء والنوم"
+                enableVibration(true)
+            })
+        }
+        val openPi = PendingIntent.getActivity(context, 93,
+            Intent(context, MainActivity::class.java)
+                .putExtra("adhkarKind", kind)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val notif = Notification.Builder(context, "adhkar")
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setSmallIcon(R.drawable.ic_stat_asaad)
+            .setLargeIcon(BitmapFactory.decodeResource(
+                context.resources, R.mipmap.ic_launcher))
+            .setColor(0xFF1E6B4A.toInt())
+            .setContentIntent(openPi)
+            .setAutoCancel(true)
+            .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+            .setVibrate(longArrayOf(0, 250, 150, 250))
+            .build()
+        try { nm.notify(5000 + kind.hashCode().mod(1000), notif) }
+        catch (e: Exception) { }
+    }
+}
+
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val json = context.getSharedPreferences("adhan", Context.MODE_PRIVATE)

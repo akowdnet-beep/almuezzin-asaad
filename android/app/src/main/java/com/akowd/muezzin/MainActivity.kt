@@ -105,10 +105,23 @@ class MainActivity : Activity() {
         } catch (e: Exception) { }
     }
 
+    private var pendingAdhkar: String? = null
+
+    private fun openAdhkarIfRequested(intent: Intent?) {
+        val kind = intent?.getStringExtra("adhkarKind") ?: return
+        pendingAdhkar = kind
+        if (::web.isInitialized) {
+            web.evaluateJavascript(
+                "window.openAdhkar&&window.openAdhkar(" +
+                    JSONObject.quote(kind) + ")", null)
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         startAdhanIfRequested(intent)
+        openAdhkarIfRequested(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -134,7 +147,15 @@ class MainActivity : Activity() {
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
         web.settings.setGeolocationEnabled(true)
-        web.webViewClient = WebViewClient()
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                pendingAdhkar?.let { kind ->
+                    view?.evaluateJavascript(
+                        "window.openAdhkar&&window.openAdhkar(" +
+                            JSONObject.quote(kind) + ")", null)
+                }
+            }
+        }
         web.webChromeClient = object : WebChromeClient() {
             override fun onGeolocationPermissionsShowPrompt(
                 origin: String, callback: GeolocationPermissions.Callback
@@ -193,6 +214,7 @@ class MainActivity : Activity() {
                 OnBackInvokedCallback { handleBackPress() }
             )
         }
+        openAdhkarIfRequested(intent)
         web.loadUrl("file:///android_asset/index.html")
 
         // One combined permission request. Separate back-to-back requests
@@ -431,8 +453,11 @@ object Scheduler {
             val old = JSONArray(prefs.getString("codes", "[]"))
             for (i in 0 until old.length()) {
                 val entry = old.getJSONObject(i)
-                val cls = if (entry.optBoolean("r")) ReminderReceiver::class.java
-                    else AdhanReceiver::class.java
+                val cls = when {
+                    entry.optBoolean("a") -> AdhkarReceiver::class.java
+                    entry.optBoolean("r") -> ReminderReceiver::class.java
+                    else -> AdhanReceiver::class.java
+                }
                 val oldPi = PendingIntent.getBroadcast(
                     context, entry.getInt("c"), Intent(context, cls),
                     PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
@@ -449,18 +474,27 @@ object Scheduler {
             val name = o.optString("name", "الصلاة")
             if (t <= System.currentTimeMillis()) continue
             val isReminder = o.optString("type") == "reminder"
+            val isAdhkar = o.optString("type") == "adhkar"
             val intent = Intent(
                 context,
-                if (isReminder) ReminderReceiver::class.java else AdhanReceiver::class.java
+                when {
+                    isAdhkar -> AdhkarReceiver::class.java
+                    isReminder -> ReminderReceiver::class.java
+                    else -> AdhanReceiver::class.java
+                }
             ).putExtra("name", name).putExtra("mins", o.optInt("mins", 0))
-            val code = if (isReminder) ((t / 1000) xor 0x40000000L).toInt()
-                else (t / 1000).toInt()
+                .putExtra("kind", o.optString("kind", "morning"))
+            val code = when {
+                isAdhkar -> ((t / 1000) xor 0x20000000L).toInt()
+                isReminder -> ((t / 1000) xor 0x40000000L).toInt()
+                else -> (t / 1000).toInt()
+            }
             val pi = PendingIntent.getBroadcast(
                 context, code, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            codes.put(JSONObject().put("c", code).put("r", isReminder))
-            if (isReminder) {
+            codes.put(JSONObject().put("c", code).put("r", isReminder).put("a", isAdhkar))
+            if (isReminder || isAdhkar) {
                 try {
                     if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
