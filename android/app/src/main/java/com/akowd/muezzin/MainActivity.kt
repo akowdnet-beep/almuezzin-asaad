@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.location.Geocoder
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -25,6 +26,7 @@ import android.webkit.JsResult
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -252,10 +254,31 @@ class MainActivity : Activity() {
     }
 
     private fun locationOk(location: Location) {
-        web.evaluateJavascript(
-            "window.onNativeLocation&&window.onNativeLocation(" +
-                location.latitude + "," + location.longitude + ")", null
-        )
+        // Reverse-geocode so the screen names the actual city, not the
+        // previously selected one. Runs off the UI thread; on any failure
+        // the page falls back to the nearest city in its own list.
+        Thread {
+            var city = ""
+            var country = ""
+            try {
+                @Suppress("DEPRECATION")
+                val addresses = Geocoder(this, Locale("ar"))
+                    .getFromLocation(location.latitude, location.longitude, 1)
+                val a = addresses?.firstOrNull()
+                if (a != null) {
+                    city = a.locality ?: a.subAdminArea ?: a.adminArea ?: ""
+                    country = a.countryName ?: ""
+                }
+            } catch (e: Exception) { }
+            runOnUiThread {
+                web.evaluateJavascript(
+                    "window.onNativeLocation&&window.onNativeLocation(" +
+                        location.latitude + "," + location.longitude + "," +
+                        JSONObject.quote(city) + "," + JSONObject.quote(country) + ")",
+                    null
+                )
+            }
+        }.start()
     }
 
     private fun locationError(message: String?) {

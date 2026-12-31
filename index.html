@@ -99,7 +99,7 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 <div class="orn">✦ ❁ ✦</div>
 <div class="waqf">وقفٌ لروح المؤذن اسعد السر رحمه الله</div>
 <div class="credit">تم تصميم التطبيق من قبل مؤسسة المثنى للإبداع الرقمي</div>
-<div class="rights">© <span id="year"></span> مؤسسة المثنى للإبداع الرقمي — جميع الحقوق محفوظة</div>
+<div class="rights">© <span id="year"></span> — جميع الحقوق محفوظة</div>
 </div>
 </div>
 
@@ -273,7 +273,7 @@ function fillCities(idxs){
   citySel.innerHTML='';
   idxs.forEach(i=>{const c=CITIES[i];const o=document.createElement('option');
     o.value=i;o.textContent=c[0]+'، '+c[1];citySel.appendChild(o)});
-  if(!state.gps&&idxs.includes(state.city))citySel.value=state.city;
+  if(idxs.includes(state.city))citySel.value=state.city;
 }
 function showResults(q){
   const idxs=matchCities(q);
@@ -287,7 +287,7 @@ function showResults(q){
   idxs.slice(0,80).forEach(i=>{
     const c=CITIES[i],b=document.createElement('button');
     b.textContent=c[0]+'، '+c[1];
-    if(!state.gps&&i===state.city)b.className='sel';
+    if(i===state.city)b.className='sel';
     b.onclick=()=>selectCity(i);
     cityResults.appendChild(b);
   });
@@ -322,16 +322,36 @@ function setLocating(v){
   locating=v;gpsBtn.disabled=v;
   gpsBtn.textContent=v?'جارٍ تحديد موقعك…':'📍 موقعي الحالي';
 }
-function locationOk(lat,lng){
-  state.gps={lat:lat,lng:lng,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
-  save();setLocating(false);render();showResults(search.value);
-  showPopup('تم تحديد موقعك','تُحسب أوقات الصلاة الآن حسب موقعك الحالي، ويؤذَّن في وقتها بصوت المؤذن اسعد السر رحمه الله.');
+function nearestCity(lat,lng){
+  let best=0,bestKm=1e18;const rad=Math.PI/180;
+  CITIES.forEach((c,i)=>{
+    const dLat=(c[2]-lat)*rad,dLng=(c[3]-lng)*rad;
+    const a=Math.sin(dLat/2)**2+Math.cos(lat*rad)*Math.cos(c[2]*rad)*Math.sin(dLng/2)**2;
+    const km=12742*Math.asin(Math.sqrt(a));
+    if(km<bestKm){bestKm=km;best=i}
+  });
+  return{index:best,km:bestKm};
+}
+function locationOk(lat,lng,nativeCity,nativeCountry){
+  const near=nearestCity(lat,lng),c=CITIES[near.index];
+  // Name the actual city on screen: the phone's own place name when it
+  // gives one, otherwise the nearest city in the list. Never leave the
+  // screen on the old city (Khartoum) or on a bare «موقعي الحالي».
+  const cityName=(nativeCity||'').trim()||c[0];
+  const countryName=(nativeCountry||'').trim()||c[1];
+  state.city=near.index;
+  state.gps={lat:lat,lng:lng,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
+    name:cityName+'، '+countryName,city:near.index};
+  save();setLocating(false);
+  settingsOverlay.classList.remove('show');
+  render();showResults(search.value);
+  showPopup('تم تحديد موقعك','مدينتك الآن: '+state.gps.name+'. تُحسب أوقات الصلاة حسب موقعك الحالي، ويؤذَّن في وقتها بصوت المؤذن اسعد السر رحمه الله.');
 }
 function locationFail(msg){
   setLocating(false);
   showPopup('تعذّر تحديد الموقع',msg||'تأكد من تفعيل خدمة الموقع في هاتفك والسماح للتطبيق باستخدامها، أو اختر مدينتك من القائمة.');
 }
-window.onNativeLocation=(lat,lng)=>locationOk(lat,lng);
+window.onNativeLocation=(lat,lng,city,country)=>locationOk(lat,lng,city,country);
 window.onNativeLocationError=msg=>locationFail(msg);
 gpsBtn.onclick=()=>{
   if(locating)return;
@@ -366,8 +386,19 @@ audio.onended=()=>document.getElementById('stopBtn').style.display='none';
 function fmt(h){let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){mm=0;hh=(hh+1)%24}
   const ap=hh<12?'ص':'م';let h12=hh%12;if(h12===0)h12=12;
   return h12+':'+String(mm).padStart(2,'0')+' '+ap}
-function place(){return state.gps?{name:'موقعي الحالي',lat:state.gps.lat,lng:state.gps.lng,tz:state.gps.tz}
-  :{name:CITIES[state.city][0]+'، '+CITIES[state.city][1],lat:CITIES[state.city][2],lng:CITIES[state.city][3],tz:CITIES[state.city][4]}}
+function place(){
+  if(state.gps){
+    // Older saved locations have no city name: name the nearest city now
+    // instead of showing «موقعي الحالي» or leaving the old city on screen.
+    if(!state.gps.name){
+      const near=nearestCity(state.gps.lat,state.gps.lng),c=CITIES[near.index];
+      state.city=near.index;state.gps.city=near.index;
+      state.gps.name=c[0]+'، '+c[1];save();
+    }
+    return{name:state.gps.name,lat:state.gps.lat,lng:state.gps.lng,tz:state.gps.tz};
+  }
+  return{name:CITIES[state.city][0]+'، '+CITIES[state.city][1],lat:CITIES[state.city][2],lng:CITIES[state.city][3],tz:CITIES[state.city][4]};
+}
 
 let todayTimes=null,nextInfo=null;
 function computeFor(y,mo,d){
