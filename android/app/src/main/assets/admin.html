@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070707">
+<title>استوديو تصميم المؤذن اسعد</title>
+<style>
+:root{
+  --bg:#070707;--panel:#11100d;--panel2:#171510;--line:#3a2f18;--gold:#d4af37;--gold2:#ffe9a8;--gold-d:#8a6414;
+  --ink:#f5ecd7;--muted:#a89f8d;--red:#e0655a;--green:#3fae7a;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(212,175,55,.14),transparent 60%),radial-gradient(700px 420px at 0% 110%,rgba(138,100,20,.12),transparent 60%),var(--bg);min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#3a2f18;border-radius:99px}
+
+/* ===== Top bar ===== */
+header{position:sticky;top:0;z-index:30;padding:calc(var(--sat) + 10px) 14px 10px;background:rgba(7,7,7,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;font-size:20px;color:#1a1405;background:linear-gradient(145deg,var(--gold2),var(--gold) 55%,var(--gold-d));box-shadow:0 4px 16px rgba(212,175,55,.35)}
+header h1{font-size:17px;margin:0;font-weight:800;letter-spacing:.2px;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:9px 14px;font-size:13.5px;font-weight:700;transition:.15s}
+.btn:hover{border-color:var(--gold)}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(145deg,var(--gold2),var(--gold) 60%,#b8912a);color:#1a1405;border-color:transparent;box-shadow:0 4px 16px rgba(212,175,55,.3)}
+.btn.danger{color:var(--red);border-color:#4a2622}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:10px}
+.btn.icon{padding:7px 10px;font-size:15px;line-height:1}
+
+/* ===== Preview ===== */
+.preview-wrap{position:sticky;top:calc(var(--sat) + 61px);z-index:20;padding:12px 14px 4px;background:linear-gradient(180deg,rgba(7,7,7,.96),rgba(7,7,7,.82) 80%,transparent)}
+.preview-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.preview-bar .t{font-size:13px;font-weight:800;color:var(--gold)}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:var(--muted);border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:700}
+.seg button.on{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#1a1405}
+.phone{margin:0 auto;width:min(400px,100%);transition:width .3s}
+.phone.wide{width:100%}
+.phone iframe{display:block;width:100%;height:min(46dvh,520px);min-height:300px;border:1px solid var(--line);border-radius:22px;background:#000;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 4px #0d0c09}
+
+/* ===== Panels ===== */
+main{max-width:980px;margin:0 auto;padding:10px 14px calc(var(--sab) + 104px)}
+.panel{display:none;animation:fade .25s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.group{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.group>h2{margin:0 0 12px;font-size:14.5px;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:8px}
+.group>h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(58,47,24,.45)}
+.row:last-child{border-bottom:0}
+.row label{flex:0 0 118px;font-size:13.5px;font-weight:600}
+.row .val{flex:0 0 52px;text-align:center;font-size:12.5px;font-weight:800;color:var(--gold2);background:#0c0b08;border:1px solid var(--line);border-radius:8px;padding:3px 0;direction:ltr}
+input[type=range]{flex:1;accent-color:var(--gold);height:26px;min-width:0}
+select,input[type=text],input[type=url],input[type=number],textarea{flex:1;min-width:0;background:#0c0b08;border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:14px;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:64px;line-height:1.7}
+.row.col{flex-direction:column;align-items:stretch;gap:6px}
+.row.col label{flex:none}
+input[type=color]{width:52px;height:38px;flex:0 0 52px;padding:2px;background:#0c0b08;border:1px solid var(--line);border-radius:11px;cursor:pointer}
+.hex{direction:ltr;text-align:left;font-size:12.5px!important;padding:8px!important}
+/* switch */
+.sw{position:relative;width:50px;height:28px;flex:0 0 50px;margin-inline-start:auto}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.sw i{position:absolute;inset:0;background:#26221a;border:1px solid var(--line);border-radius:99px;transition:.2s}
+.sw i::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:22px;height:22px;border-radius:50%;background:#8d8471;transition:.2s}
+.sw input:checked+i{background:linear-gradient(145deg,var(--gold2),var(--gold));border-color:transparent}
+.sw input:checked+i::after{transform:translateX(-22px);background:#1a1405}
+[dir=rtl] .sw input:checked+i::after{transform:translateX(-22px)}
+
+/* ===== Cards list ===== */
+.card-item{border:1px solid var(--line);border-radius:15px;background:#0e0d0a;margin-bottom:10px;overflow:hidden}
+.card-item.off{opacity:.5}
+.card-head{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.card-head .ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;background:rgba(212,175,55,.12);border:1px solid var(--line);font-size:16px}
+.card-head .nm{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-head .tp{font-size:11px;color:var(--muted);font-weight:600}
+.card-body{display:none;padding:4px 12px 12px;border-top:1px dashed rgba(58,47,24,.6)}
+.card-item.open .card-body{display:block}
+.add-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.add-grid{grid-template-columns:repeat(2,1fr)}}
+.add-btn{border:1px dashed var(--line);background:#0e0d0a;border-radius:15px;padding:16px 6px;font-size:13.5px;font-weight:800;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:7px;transition:.15s}
+.add-btn span{font-size:22px}
+.add-btn:hover{border-color:var(--gold);color:var(--gold2)}
+.thumb{width:100%;max-height:150px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:none}
+.thumb.show{display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+.icon-picks{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px}
+.icon-picks button{border:1px solid var(--line);background:#0c0b08;border-radius:10px;width:38px;height:38px;font-size:18px;line-height:1;transition:.15s}
+.icon-picks button:hover,.icon-picks button.on{border-color:var(--gold);background:rgba(212,175,55,.14)}
+.add-wide{width:100%;border:1px dashed var(--line);background:#0e0d0a;border-radius:15px;padding:14px 6px;font-size:14px;font-weight:800;color:var(--ink);transition:.15s}
+.add-wide:hover{border-color:var(--gold);color:var(--gold2)}
+
+/* ===== Presets ===== */
+.preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+@media(max-width:640px){.preset-grid{grid-template-columns:repeat(2,1fr)}}
+.preset{border:1px solid var(--line);border-radius:16px;padding:12px;background:#0e0d0a;text-align:right;transition:.15s}
+.preset:hover{border-color:var(--gold)}
+.preset.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 6px 20px rgba(212,175,55,.18)}
+.preset .dots{display:flex;gap:5px;margin-bottom:9px}
+.preset .dots i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
+.preset b{font-size:14px}
+.big-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.big-actions .btn{padding:14px;font-size:14.5px;border-radius:15px}
+@media(max-width:560px){.big-actions{grid-template-columns:1fr}}
+
+/* ===== Bottom tabs ===== */
+nav{position:fixed;bottom:0;inset-inline:0;z-index:30;padding:8px 10px calc(var(--sab) + 8px);background:rgba(10,9,7,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+nav .inner{max-width:820px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+nav button{border:0;background:transparent;color:var(--muted);border-radius:13px;padding:7px 1px 5px;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s}
+nav button span{font-size:19px;line-height:1}
+nav button.on{color:#1a1405;background:linear-gradient(145deg,var(--gold2),var(--gold));box-shadow:0 4px 14px rgba(212,175,55,.3)}
+
+/* ===== Popup ===== */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.66);backdrop-filter:blur(5px);display:none;place-items:center;padding:20px}
+.overlay.show{display:grid}
+.pop{width:min(360px,100%);background:linear-gradient(180deg,#1a1710,#100e0a);border:1px solid var(--gold-d);border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.7);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+.pop .ic{width:60px;height:60px;margin:0 auto 13px;border-radius:50%;display:grid;place-items:center;font-size:27px;color:#1a1405;background:linear-gradient(145deg,var(--gold2),var(--gold) 60%,var(--gold-d));box-shadow:0 8px 24px rgba(212,175,55,.4)}
+.pop.err .ic{background:linear-gradient(145deg,#f0a49c,var(--red));color:#2a0d0a}
+.pop h3{margin:0 0 7px;font-size:17px}
+.pop p{margin:0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.8}
+.pop .rowb{display:flex;gap:9px}.pop .rowb .btn{flex:1;padding:12px}
+@media(min-width:900px){
+  .layout{display:grid;grid-template-columns:minmax(360px,460px) 1fr;gap:6px;max-width:1280px;margin:0 auto;align-items:start}
+  .preview-wrap{top:calc(var(--sat) + 61px);padding-top:16px}
+  .phone iframe{height:min(72dvh,760px)}
+  main{padding-bottom:40px}
+  nav{position:sticky;bottom:0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🕌</div>
+  <h1>استوديو تصميم المؤذن اسعد</h1>
+  <div class="sp"></div>
+  <button class="btn sm" id="btnOpenTop">فتح التطبيق</button>
+  <button class="btn gold sm" id="btnSaveTop">حفظ وتطبيق</button>
+</header>
+
+<div class="layout">
+  <section class="preview-wrap">
+    <div class="preview-bar">
+      <span class="t">المعاينة الحية</span>
+      <div class="sp" style="flex:1"></div>
+      <div class="seg" id="segWidth">
+        <button data-w="phone" class="on">هاتف</button>
+        <button data-w="wide">كامل</button>
+      </div>
+      <button class="btn sm icon" id="btnRefresh" title="تحديث">↻</button>
+    </div>
+    <div class="phone" id="phoneBox">
+      <iframe id="preview" src="index.html?preview=1" title="معاينة"></iframe>
+    </div>
+  </section>
+
+  <main>
+    <!-- البطاقات -->
+    <section class="panel on" data-panel="cards">
+      <div class="group">
+        <h2>🃏 البطاقات</h2>
+        <div id="cardsList"></div>
+      </div>
+      <div class="group">
+        <h2>➕ إضافة بطاقة</h2>
+        <div class="add-grid" id="addGrid"></div>
+      </div>
+    </section>
+
+    <!-- القائمة -->
+    <section class="panel" data-panel="nav">
+      <div class="group"><h2>🧭 شكل القائمة السفلية</h2><div id="navBox"></div></div>
+      <div class="group">
+        <h2>🔘 أزرار القائمة</h2>
+        <div id="navItems"></div>
+        <button class="add-wide" id="addNavItem">➕ إضافة زر للقائمة</button>
+      </div>
+      <div class="group">
+        <h2>📄 الصفحات المخصصة</h2>
+        <div id="pagesList"></div>
+        <div class="row"><label>زر قائمة تلقائيًا</label>
+          <span class="sw"><input type="checkbox" id="autoPageNav" checked><i></i></span></div>
+        <button class="add-wide" id="addPage" style="margin-top:8px">➕ إضافة صفحة</button>
+      </div>
+    </section>
+
+    <!-- الشريط -->
+    <section class="panel" data-panel="bar">
+      <div class="group"><h2>📊 شكل الشريط</h2><div id="barShape"></div></div>
+      <div class="group"><h2>🎨 ألوان الشريط</h2><div class="grid" id="barColors"></div></div>
+      <div class="group"><h2>✨ الحركة والنجمة</h2><div id="barMotion"></div></div>
+      <div class="group"><h2>🔢 التسميات والعدّاد</h2><div id="barLabels"></div></div>
+    </section>
+
+    <!-- الألوان -->
+    <section class="panel" data-panel="colors">
+      <div class="group"><h2>🎨 الألوان</h2><div id="colorToggles"></div><div class="grid" id="colorGrid" style="margin-top:6px"></div></div>
+      <div class="group"><h2>✍️ الخط</h2><div id="fontBox"></div></div>
+      <div class="group"><h2>🖼️ الخلفية</h2><div id="bgBox"></div></div>
+      <div class="group"><h2>🃏 شكل البطاقات العام</h2><div id="cardStyleBox"></div></div>
+    </section>
+
+    <!-- الحركة -->
+    <section class="panel" data-panel="motion">
+      <div class="group"><h2>🎞️ الحركة العامة</h2><div id="motionBox"></div></div>
+      <div class="group"><h2>🌌 الأورورا</h2><div id="auroraBox"></div></div>
+      <div class="group"><h2>💫 الحافة المتحركة</h2><div id="edgeBox"></div></div>
+      <div class="group"><h2>🚪 دخول البطاقات</h2><div id="entranceBox"></div></div>
+    </section>
+
+    <!-- النصوص -->
+    <section class="panel" data-panel="texts">
+      <div class="group"><h2>📝 النصوص</h2><div id="textsBox"></div></div>
+      <div class="group"><h2>📣 الإعلان العلوي</h2><div id="annBox"></div></div>
+    </section>
+
+    <!-- قوالب / حفظ -->
+    <section class="panel" data-panel="save">
+      <div class="group"><h2>👑 قوالب جاهزة</h2><div class="preset-grid" id="presetGrid"></div></div>
+      <div class="group">
+        <h2>💾 الحفظ</h2>
+        <div class="big-actions">
+          <button class="btn gold" id="btnSave">💾 حفظ وتطبيق</button>
+          <button class="btn" id="btnOpen">🚀 فتح التطبيق</button>
+          <button class="btn" id="btnExport">⬇️ تصدير ملف JSON</button>
+          <button class="btn" id="btnImport">⬆️ استيراد ملف</button>
+          <button class="btn" id="btnCopy">📋 نسخ الإعدادات</button>
+          <button class="btn danger" id="btnReset">↩️ إعادة الافتراضي</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav>
+  <div class="inner" id="tabs">
+    <button data-tab="cards" class="on"><span>🃏</span>البطاقات</button>
+    <button data-tab="nav"><span>🧭</span>القائمة</button>
+    <button data-tab="bar"><span>📊</span>الشريط</button>
+    <button data-tab="colors"><span>🎨</span>الألوان</button>
+    <button data-tab="motion"><span>🎞️</span>الحركة</button>
+    <button data-tab="texts"><span>📝</span>النصوص</button>
+    <button data-tab="save"><span>👑</span>قوالب/حفظ</button>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay">
+  <div class="pop" id="pop">
+    <div class="ic" id="popIc">✓</div>
+    <h3 id="popTitle"></h3>
+    <p id="popMsg"></p>
+    <div class="rowb" id="popBtns"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= الافتراضيات ================= */
+const DEFAULTS = {
+  v:1, preset:"royal",
+  colors:{useCustom:false,primary:"#0b3d2e",accent:"#d4af37",bg:"#070707",card:"#14120d",ink:"#f5ecd7",muted:"#a89f8d"},
+  font:{family:"system",scale:1,titleSize:34},
+  bg:{pattern:"geometry",size:48},
+  cards:{radius:24,padding:18,border:1,shadow:0.45,blur:14,opacity:0.92,style:"glass",
+         aurora:true,auroraSpeed:26,auroraOpacity:0.55,edge:true,edgeSpeed:18,edgeWidth:2,
+         entrance:"rise",entranceMs:700},
+  progress:{style:"gold",height:14,radius:99,c1:"#8a6414",c2:"#d4af37",c3:"#ffe9a8",track:"#2a2416",
+            glow:0.7,flowSpeed:3,flowDir:"rtl",star:true,starIcon:"★",
+            intro:true,introMs:1600,labels:true,labelSize:13,countSize:20},
+  motion:{speed:1,reduced:false},
+  texts:{title:"المؤذن اسعد",ornament:"✦",
+         waqf:"وقفٌ لروح المؤذن اسعد السر رحمه الله",
+         credit:"تم تصميم التطبيق من قبل مؤسسة المثنى للإبداع الرقمي",
+         rights:"جميع الحقوق محفوظة",
+         qiblaTitle:"اتجاه القبلة",dhikrTitle:"أذكار بعد الصلاة",
+         adhkarTitle:"أذكار الصباح والمساء والنوم",
+         announcement:"",announcementOn:false},
+  sections:{
+    hero:  {show:true,order:1,page:"home",radius:24,bg:"",ink:"",aurora:true,edge:true,anim:"inherit"},
+    times: {show:true,order:2,page:"home",radius:24,bg:"",ink:"",aurora:true,edge:true,anim:"inherit"},
+    qibla: {show:true,order:3,page:"home",radius:24,bg:"",ink:"",aurora:true,edge:true,anim:"inherit"},
+    dhikr: {show:true,order:4,page:"adhkar",radius:24,bg:"",ink:"",aurora:true,edge:true,anim:"inherit"},
+    adhkar:{show:true,order:5,page:"adhkar",radius:24,bg:"",ink:"",aurora:true,edge:true,anim:"inherit"}
+  },
+  custom:[],
+  nav:{show:true,style:"glass",bg:"#14120d",ink:"#a89f8d",active:"#d4af37",
+       height:68,radius:22,iconSize:22,labelSize:12,labels:true,
+       items:[
+         {id:"adhkar",label:"الأذكار",icon:"🤲",show:true,order:1,target:"adhkar"},
+         {id:"times",label:"أوقات الأذان",icon:"🕌",show:true,order:2,target:"home"},
+         {id:"settings",label:"الإعدادات",icon:"⚙️",show:true,order:3,target:"settings"}
+       ]},
+  pages:[]
+};
+const SECTION_META = {
+  hero:{name:"البطاقة الرئيسية",icon:"🕌"},
+  times:{name:"مواقيت الصلاة",icon:"🕐"},
+  qibla:{name:"القبلة",icon:"🧭"},
+  dhikr:{name:"أذكار بعد الصلاة",icon:"📿"},
+  adhkar:{name:"الأذكار",icon:"🌙"}
+};
+const TYPE_META = {
+  text:   {name:"نص",        icon:"📝", title:"عنوان",        body:"اكتب النص هنا"},
+  image:  {name:"صورة",      icon:"🖼️", title:"",             body:""},
+  button: {name:"زر برابط",  icon:"🔗", title:"",             body:"", btnText:"افتح"},
+  divider:{name:"فاصل مزخرف",icon:"✦",  title:"",             body:""},
+  tasbih: {name:"مسبحة",     icon:"📿", title:"سبحان الله",   body:""},
+  quote:  {name:"اقتباس",    icon:"💬", title:"",             body:"اكتب الاقتباس هنا"}
+};
+const PRESETS = [
+  {id:"royal",  name:"ملكي ذهبي",   dots:["#070707","#d4af37","#ffe9a8","#0b3d2e"],
+   patch:{colors:{useCustom:true,primary:"#0b3d2e",accent:"#d4af37",bg:"#070707",card:"#14120d",ink:"#f5ecd7",muted:"#a89f8d"},
+          font:{family:"serif"},bg:{pattern:"geometry",size:48},
+          cards:{style:"glass",radius:24,aurora:true,auroraSpeed:26,auroraOpacity:.55,edge:true,edgeSpeed:18,edgeWidth:2,entrance:"rise",entranceMs:700,opacity:.92,blur:14,shadow:.45,border:1},
+          progress:{style:"gold",c1:"#8a6414",c2:"#d4af37",c3:"#ffe9a8",track:"#2a2416",glow:.7,star:true,starIcon:"★",intro:true,introMs:1600},
+          nav:{style:"glass",bg:"#14120d",ink:"#a89f8d",active:"#d4af37"},
+          motion:{speed:1,reduced:false}}},
+  {id:"emerald",name:"زمردي هادئ",  dots:["#04120d","#1d7a55","#d4af37","#e9f5ee"],
+   patch:{colors:{useCustom:true,primary:"#0e5c40",accent:"#c9a227",bg:"#04120d",card:"#0a2018",ink:"#e9f5ee",muted:"#8fb3a2"},
+          font:{family:"system"},bg:{pattern:"arches",size:56},
+          cards:{style:"glass",radius:26,aurora:true,auroraSpeed:34,auroraOpacity:.4,edge:true,edgeSpeed:24,edgeWidth:1.5,entrance:"fade",entranceMs:800,opacity:.9,blur:12,shadow:.35,border:1},
+          progress:{style:"greenGold",c1:"#0e5c40",c2:"#2fae7a",c3:"#ffe9a8",track:"#10281e",glow:.5,star:true,starIcon:"✦",intro:true,introMs:1600},
+          nav:{style:"glass",bg:"#0a2018",ink:"#8fb3a2",active:"#d4af37"},
+          motion:{speed:.85,reduced:false}}},
+  {id:"sky",    name:"سماوي",       dots:["#06121f","#2e7fc2","#bfe3ff","#eaf6ff"],
+   patch:{colors:{useCustom:true,primary:"#14507e",accent:"#5db3e8",bg:"#06121f",card:"#0c1e30",ink:"#eaf6ff",muted:"#93b4cc"},
+          font:{family:"rounded"},bg:{pattern:"stars",size:40},
+          cards:{style:"glass",radius:28,aurora:true,auroraSpeed:30,auroraOpacity:.45,edge:true,edgeSpeed:20,edgeWidth:2,entrance:"rise",entranceMs:650,opacity:.9,blur:16,shadow:.4,border:1},
+          progress:{style:"wave",c1:"#14507e",c2:"#2e9be6",c3:"#bfe3ff",track:"#12283c",glow:.6,star:true,starIcon:"☾",intro:true,introMs:1500},
+          nav:{style:"glass",bg:"#0c1e30",ink:"#93b4cc",active:"#5db3e8"},
+          motion:{speed:1,reduced:false}}},
+  {id:"rose",   name:"وردي",        dots:["#170a10","#c2557e","#ffd3e2","#fff0f5"],
+   patch:{colors:{useCustom:true,primary:"#7e2a4a",accent:"#e58bb0",bg:"#170a10",card:"#26121b",ink:"#fff0f5",muted:"#c49aab"},
+          font:{family:"rounded"},bg:{pattern:"dots",size:34},
+          cards:{style:"glass",radius:30,aurora:true,auroraSpeed:28,auroraOpacity:.5,edge:true,edgeSpeed:16,edgeWidth:2,entrance:"zoom",entranceMs:600,opacity:.92,blur:14,shadow:.45,border:1},
+          progress:{style:"gold",c1:"#8e2f56",c2:"#e58bb0",c3:"#ffd3e2",track:"#331824",glow:.7,star:true,starIcon:"✿",intro:true,introMs:1600},
+          nav:{style:"glass",bg:"#26121b",ink:"#c49aab",active:"#e58bb0"},
+          motion:{speed:1,reduced:false}}},
+  {id:"night",  name:"ليلي",        dots:["#030308","#4a4a8a","#c9c9ff","#ececff"],
+   patch:{colors:{useCustom:true,primary:"#23234d",accent:"#9a9ae0",bg:"#030308",card:"#0d0d1c",ink:"#ececff",muted:"#8f8fb8"},
+          font:{family:"system"},bg:{pattern:"stars",size:44},
+          cards:{style:"outline",radius:22,aurora:true,auroraSpeed:38,auroraOpacity:.35,edge:true,edgeSpeed:26,edgeWidth:1.5,entrance:"fade",entranceMs:900,opacity:.95,blur:8,shadow:.3,border:1},
+          progress:{style:"segments",c1:"#2c2c66",c2:"#6a6ad0",c3:"#c9c9ff",track:"#15152a",glow:.5,star:true,starIcon:"☾",intro:true,introMs:1800},
+          nav:{style:"solid",bg:"#0d0d1c",ink:"#8f8fb8",active:"#9a9ae0"},
+          motion:{speed:.8,reduced:false}}},
+  {id:"simple", name:"بسيط بلا حركة",dots:["#0a0a0a","#3a3a3a","#d4af37","#f2f2f2"],
+   patch:{colors:{useCustom:true,primary:"#1c1c1c",accent:"#d4af37",bg:"#0a0a0a",card:"#161616",ink:"#f2f2f2",muted:"#9a9a9a"},
+          font:{family:"system"},bg:{pattern:"none",size:48},
+          cards:{style:"solid",radius:16,aurora:false,auroraSpeed:26,auroraOpacity:0,edge:false,edgeSpeed:18,edgeWidth:0,entrance:"none",entranceMs:0,opacity:1,blur:0,shadow:.2,border:1},
+          progress:{style:"gold",c1:"#8a6414",c2:"#d4af37",c3:"#ffe9a8",track:"#262626",glow:0,star:false,starIcon:"★",intro:false,introMs:0,flowSpeed:0},
+          nav:{style:"solid",bg:"#161616",ink:"#9a9a9a",active:"#d4af37"},
+          motion:{speed:1,reduced:true}}}
+];
+
+/* ================= أدوات ================= */
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function deepMerge(base,over){
+  if(Array.isArray(over)) return clone(over);
+  if(over&&typeof over==="object"){
+    const out=clone(base&&typeof base==="object"&&!Array.isArray(base)?base:{});
+    for(const k in over) out[k]=deepMerge(out[k],over[k]);
+    return out;
+  }
+  return over===undefined?clone(base):over;
+}
+function getPath(o,p){return p.split(".").reduce((a,k)=>a==null?a:a[k],o)}
+function setPath(o,p,v){const ks=p.split(".");let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks[ks.length-1]]=v}
+let uid=Date.now();
+const newId=()=>"c"+(++uid).toString(36);
+
+/* ================= الحالة ================= */
+let cfg=clone(DEFAULTS);
+try{
+  const saved=localStorage.getItem("muezzinDesign");
+  if(saved) cfg=deepMerge(DEFAULTS,JSON.parse(saved));
+}catch(e){}
+if(!Array.isArray(cfg.custom)) cfg.custom=[];
+const BASE_PAGES=[["home","أوقات الأذان"],["adhkar","الأذكار"],["settings","الإعدادات"],["qibla","القبلة"]];
+const CORE_NAV=["adhkar","times","settings"];
+const QUICK_ICONS=["🤲","🕌","⚙️","🧭","📿","🌙","🕐","📖","⭐","🏠","🔔","❤️","✨","🕋","☪️","🎧"];
+function pageName(id){
+  const b=BASE_PAGES.find(x=>x[0]===id); if(b) return b[1];
+  const pg=(cfg.pages||[]).find(x=>x.id===id); return pg?pg.title:id;
+}
+function pageOpts(sel){
+  const all=BASE_PAGES.concat((cfg.pages||[]).map(pg=>[pg.id,pg.title||"صفحة"]));
+  return all.map(([v,t])=>`<option value="${esc(v)}"${sel===v?" selected":""}>${esc(t)}</option>`).join("");
+}
+function validPage(id){
+  return BASE_PAGES.some(x=>x[0]===id)||(cfg.pages||[]).some(x=>x.id===id);
+}
+function ensureNavPages(){
+  if(!Array.isArray(cfg.pages)) cfg.pages=[];
+  cfg.pages=cfg.pages.filter(pg=>pg&&pg.id).map(pg=>({id:String(pg.id),title:pg.title||"صفحة",icon:pg.icon||"⭐"}));
+  cfg.nav=deepMerge(DEFAULTS.nav,(cfg.nav&&typeof cfg.nav==="object")?cfg.nav:{});
+  if(!Array.isArray(cfg.nav.items)||!cfg.nav.items.length) cfg.nav.items=clone(DEFAULTS.nav.items);
+  cfg.nav.items=cfg.nav.items.filter(it=>it&&it.id).map((it,i)=>({
+    id:String(it.id),label:it.label||"زر",icon:it.icon||"⭐",
+    show:it.show!==false,order:+it.order||i+1,
+    target:validPage(it.target)?it.target:"home"}));
+  cfg.nav.items.slice().sort((a,b)=>a.order-b.order).forEach((it,i)=>it.order=i+1);
+  for(const k in SECTION_META){
+    if(!cfg.sections[k]) cfg.sections[k]=clone(DEFAULTS.sections[k]);
+    if(!validPage(cfg.sections[k].page)) cfg.sections[k].page=DEFAULTS.sections[k].page;
+  }
+  cfg.custom.forEach(c=>{if(!validPage(c.page)) c.page="home"});
+}
+ensureNavPages();
+
+const preview=$("#preview");
+let sendTimer=null;
+function sync(){
+  try{localStorage.setItem("muezzinDesign",JSON.stringify(cfg))}catch(e){}
+  clearTimeout(sendTimer);
+  sendTimer=setTimeout(()=>{
+    try{preview.contentWindow.postMessage({type:"muezzin-design",config:clone(cfg)},"*")}catch(e){}
+  },30);
+}
+preview.addEventListener("load",()=>setTimeout(sync,60));
+
+/* ================= بوب أب ================= */
+function popup(title,msg,opts={}){
+  const pop=$("#pop");
+  pop.classList.toggle("err",!!opts.err);
+  $("#popIc").textContent=opts.icon||(opts.err?"!":"✓");
+  $("#popTitle").textContent=title;
+  $("#popMsg").textContent=msg||"";
+  const box=$("#popBtns");box.innerHTML="";
+  (opts.buttons||[{t:"حسنًا",gold:true}]).forEach(b=>{
+    const btn=document.createElement("button");
+    btn.className="btn"+(b.gold?" gold":"")+(b.danger?" danger":"");
+    btn.textContent=b.t;
+    btn.onclick=()=>{closePop();if(b.fn)b.fn()};
+    box.appendChild(btn);
+  });
+  $("#overlay").classList.add("show");
+  if(opts.auto) setTimeout(closePop,opts.auto);
+}
+function closePop(){$("#overlay").classList.remove("show")}
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closePop()});
+
+/* ================= بانِي الحقول ================= */
+function rowRange(label,path,min,max,step,unit){
+  const v=getPath(cfg,path);
+  return `<div class="row"><label>${label}</label>
+    <input type="range" data-bind="${path}" data-num="1" min="${min}" max="${max}" step="${step}" value="${v}">
+    <span class="val">${v}${unit||""}</span></div>`;
+}
+function rowSelect(label,path,opts){
+  const v=getPath(cfg,path);
+  return `<div class="row"><label>${label}</label><select data-bind="${path}">
+    ${opts.map(([val,t])=>`<option value="${val}"${String(v)===String(val)?" selected":""}>${t}</option>`).join("")}
+    </select></div>`;
+}
+function rowToggle(label,path){
+  return `<div class="row"><label>${label}</label>
+    <span class="sw"><input type="checkbox" data-bind="${path}" data-bool="1"${getPath(cfg,path)?" checked":""}><i></i></span></div>`;
+}
+function rowColor(label,path,clearable){
+  const v=getPath(cfg,path)||"";
+  const shown=/^#[0-9a-f]{6}$/i.test(v)?v:"#d4af37";
+  return `<div class="row"><label>${label}</label>
+    <input type="color" data-bind="${path}" value="${shown}">
+    <input type="text" class="hex" data-bind="${path}" value="${esc(v)}" placeholder="#000000">
+    ${clearable?`<button class="btn sm icon" data-clear="${path}" title="افتراضي">↩</button>`:""}</div>`;
+}
+function rowText(label,path,ph){
+  return `<div class="row col"><label>${label}</label>
+    <input type="text" data-bind="${path}" value="${esc(getPath(cfg,path))}" placeholder="${esc(ph||"")}"></div>`;
+}
+function rowArea(label,path,ph){
+  return `<div class="row col"><label>${label}</label>
+    <textarea data-bind="${path}" placeholder="${esc(ph||"")}">${esc(getPath(cfg,path))}</textarea></div>`;
+}
+
+/* ================= رسم اللوحات ================= */
+function renderBar(){
+  $("#barShape").innerHTML=
+    rowSelect("الشكل","progress.style",[["gold","ذهبي"],["greenGold","أخضر - ذهبي"],["segments","شرائح"],["dots","نقاط"],["wave","موجة"],["ring","دائري"]])+
+    rowRange("الارتفاع","progress.height",4,34,1,"")+
+    rowRange("الانحناء","progress.radius",0,99,1,"")+
+    rowRange("التوهج","progress.glow",0,1,.05,"");
+  $("#barColors").innerHTML=
+    rowColor("البداية","progress.c1")+
+    rowColor("الوسط","progress.c2")+
+    rowColor("النهاية","progress.c3")+
+    rowColor("المسار","progress.track");
+  $("#barMotion").innerHTML=
+    rowRange("سرعة التدفق","progress.flowSpeed",0,10,.5,"")+
+    rowSelect("اتجاه التدفق","progress.flowDir",[["rtl","يمين ← يسار"],["ltr","يسار ← يمين"]])+
+    rowToggle("النجمة","progress.star")+
+    rowSelect("رمز النجمة","progress.starIcon",[["★","★ نجمة"],["✦","✦ بريق"],["☾","☾ هلال"],["✿","✿ وردة"],["◆","◆ معيّن"],["●","● نقطة"]])+
+    rowToggle("دخول أخضر مرة واحدة","progress.intro")+
+    rowRange("مدة الدخول","progress.introMs",0,4000,100,"ms");
+  $("#barLabels").innerHTML=
+    rowToggle("التسميات","progress.labels")+
+    rowRange("حجم التسميات","progress.labelSize",9,22,1,"")+
+    rowRange("حجم العدّاد","progress.countSize",12,40,1,"");
+}
+function renderColors(){
+  $("#colorToggles").innerHTML=rowToggle("ألوان مخصصة","colors.useCustom");
+  $("#colorGrid").innerHTML=
+    rowColor("الأساسي","colors.primary")+
+    rowColor("الذهبي","colors.accent")+
+    rowColor("الخلفية","colors.bg")+
+    rowColor("البطاقة","colors.card")+
+    rowColor("النص","colors.ink")+
+    rowColor("الباهت","colors.muted");
+  $("#fontBox").innerHTML=
+    rowSelect("الخط","font.family",[["system","النظام"],["serif","كلاسيكي"],["rounded","مستدير"]])+
+    rowRange("مقياس الخط","font.scale",.8,1.4,.05,"×")+
+    rowRange("حجم العنوان","font.titleSize",22,54,1,"");
+  $("#bgBox").innerHTML=
+    rowSelect("نقشة الخلفية","bg.pattern",[["none","بدون"],["geometry","هندسية"],["stars","نجوم"],["arches","أقواس"],["dots","نقاط"]])+
+    rowRange("حجم النقشة","bg.size",16,110,2,"");
+  $("#cardStyleBox").innerHTML=
+    rowSelect("شكل البطاقات","cards.style",[["glass","زجاجي"],["solid","مصمت"],["outline","حدود فقط"],["gold","ذهبي"],["arch","قوسي"]])+
+    rowRange("نصف القطر","cards.radius",0,44,1,"")+
+    rowRange("الحشوة","cards.padding",6,34,1,"")+
+    rowRange("الحدود","cards.border",0,4,.5,"")+
+    rowRange("الظل","cards.shadow",0,1,.05,"")+
+    rowRange("الضبابية","cards.blur",0,30,1,"")+
+    rowRange("الشفافية","cards.opacity",.3,1,.02,"");
+}
+function renderMotion(){
+  $("#motionBox").innerHTML=
+    rowRange("السرعة العامة","motion.speed",.3,2,.1,"×")+
+    rowToggle("تقليل الحركة","motion.reduced");
+  $("#auroraBox").innerHTML=
+    rowToggle("الأورورا","cards.aurora")+
+    rowRange("سرعتها","cards.auroraSpeed",4,60,1,"ث")+
+    rowRange("شفافيتها","cards.auroraOpacity",0,1,.05,"");
+  $("#edgeBox").innerHTML=
+    rowToggle("الحافة المتحركة","cards.edge")+
+    rowRange("سرعتها","cards.edgeSpeed",4,60,1,"ث")+
+    rowRange("عرضها","cards.edgeWidth",0,6,.5,"");
+  $("#entranceBox").innerHTML=
+    rowSelect("نوع الدخول","cards.entrance",[["rise","صعود"],["fade","تلاشي"],["zoom","تكبير"],["none","بدون"]])+
+    rowRange("مدة الدخول","cards.entranceMs",0,2000,50,"ms");
+}
+function renderTexts(){
+  $("#textsBox").innerHTML=
+    rowText("العنوان","texts.title")+
+    rowText("الزخرفة","texts.ornament")+
+    rowArea("الوقف","texts.waqf")+
+    rowArea("الاعتماد","texts.credit")+
+    rowText("الحقوق","texts.rights")+
+    rowText("عنوان القبلة","texts.qiblaTitle")+
+    rowText("عنوان أذكار بعد الصلاة","texts.dhikrTitle")+
+    rowText("عنوان الأذكار","texts.adhkarTitle");
+  $("#annBox").innerHTML=
+    rowToggle("تفعيل الإعلان","texts.announcementOn")+
+    rowArea("نص الإعلان","texts.announcement","اكتب الإعلان هنا");
+}
+let openNavKey=null,openPageKey=null;
+function iconPicks(attr,idx,cur){
+  return `<div class="icon-picks">${QUICK_ICONS.map(ic=>
+    `<button type="button" class="${cur===ic?"on":""}" data-${attr}="${idx}:${ic}">${ic}</button>`).join("")}</div>`;
+}
+function renderNav(){
+  $("#navBox").innerHTML=
+    rowToggle("إظهار القائمة","nav.show")+
+    rowSelect("الشكل","nav.style",[["glass","زجاجي"],["solid","مصمت"],["gold","ذهبي"],["floating","عائم"]])+
+    rowColor("الخلفية","nav.bg")+
+    rowColor("النص","nav.ink")+
+    rowColor("النشط","nav.active")+
+    rowRange("الارتفاع","nav.height",48,96,1,"")+
+    rowRange("الانحناء","nav.radius",0,40,1,"")+
+    rowRange("حجم الأيقونة","nav.iconSize",16,34,1,"")+
+    rowRange("حجم التسمية","nav.labelSize",9,18,1,"")+
+    rowToggle("إظهار التسميات","nav.labels");
+  const items=cfg.nav.items.map((it,i)=>({it,i})).sort((a,b)=>a.it.order-b.it.order);
+  $("#navItems").innerHTML=items.map(({it,i},pos)=>`
+    <div class="card-item${it.show?"":" off"}${openNavKey===it.id?" open":""}">
+      <div class="card-head">
+        <span class="ic">${esc(it.icon)}</span>
+        <span class="nm">${esc(it.label)}<br><span class="tp">${esc(pageName(it.target))}</span></span>
+        <button class="btn sm icon" data-navmove="${pos}:-1" ${pos===0?"disabled style='opacity:.35'":""}>▲</button>
+        <button class="btn sm icon" data-navmove="${pos}:1" ${pos===items.length-1?"disabled style='opacity:.35'":""}>▼</button>
+        <span class="sw"><input type="checkbox" data-navshow="${esc(it.id)}"${it.show?" checked":""}><i></i></span>
+        <button class="btn sm icon" data-navopen="${esc(it.id)}">${openNavKey===it.id?"▴":"▾"}</button>
+      </div>
+      <div class="card-body">
+        <div class="row col"><label>التسمية</label><input type="text" data-bind="nav.items.${i}.label" value="${esc(it.label)}"></div>
+        <div class="row"><label>الأيقونة</label>
+          <input type="text" data-bind="nav.items.${i}.icon" value="${esc(it.icon)}" maxlength="6" style="flex:0 0 84px;text-align:center;font-size:19px"></div>
+        ${iconPicks("navicon",i,it.icon)}
+        <div class="row"><label>الوجهة</label><select data-bind="nav.items.${i}.target">${pageOpts(it.target)}</select></div>
+        ${CORE_NAV.includes(it.id)?"":`<div class="actions"><button class="btn sm danger" data-navdel="${i}">🗑️ حذف الزر</button></div>`}
+      </div>
+    </div>`).join("");
+  renderPages();
+}
+function renderPages(){
+  $("#pagesList").innerHTML=cfg.pages.length?cfg.pages.map((pg,i)=>{
+    const nCards=Object.values(cfg.sections).filter(x=>x.page===pg.id).length
+      +cfg.custom.filter(c=>c.page===pg.id).length;
+    const hasBtn=cfg.nav.items.some(it=>it.target===pg.id);
+    return `<div class="card-item${openPageKey===pg.id?" open":""}">
+      <div class="card-head">
+        <span class="ic">${esc(pg.icon)}</span>
+        <span class="nm">${esc(pg.title)}<br><span class="tp">بطاقاتها: ${nCards}</span></span>
+        <button class="btn sm icon" data-pageopen="${esc(pg.id)}">${openPageKey===pg.id?"▴":"▾"}</button>
+      </div>
+      <div class="card-body">
+        <div class="row col"><label>العنوان</label><input type="text" data-bind="pages.${i}.title" value="${esc(pg.title)}"></div>
+        <div class="row"><label>الأيقونة</label>
+          <input type="text" data-bind="pages.${i}.icon" value="${esc(pg.icon)}" maxlength="6" style="flex:0 0 84px;text-align:center;font-size:19px"></div>
+        ${iconPicks("pageicon",i,pg.icon)}
+        <div class="actions">
+          ${hasBtn?"":`<button class="btn sm" data-pagebtn="${i}">➕ زر في القائمة</button>`}
+          <button class="btn sm danger" data-pagedel="${i}">🗑️ حذف الصفحة</button>
+        </div>
+      </div>
+    </div>`;
+  }).join(""):"";
+}
+function addNavButtonForPage(pg){
+  const order=Math.max(0,...cfg.nav.items.map(x=>x.order))+1;
+  const it={id:"n"+newId(),label:pg.title,icon:pg.icon,show:true,order,target:pg.id};
+  cfg.nav.items.push(it); return it;
+}
+function renderPresets(){
+  $("#presetGrid").innerHTML=PRESETS.map(p=>`
+    <button class="preset${cfg.preset===p.id?" on":""}" data-preset="${p.id}">
+      <span class="dots">${p.dots.map(d=>`<i style="background:${d}"></i>`).join("")}</span>
+      <b>${p.name}</b>
+    </button>`).join("");
+}
+
+/* ================= البطاقات ================= */
+let openKey=null;
+function unifiedCards(){
+  const list=[];
+  for(const k in SECTION_META) list.push({kind:"section",key:k,order:cfg.sections[k].order});
+  cfg.custom.forEach((c,i)=>list.push({kind:"custom",key:c.id,idx:i,order:c.order}));
+  return list.sort((a,b)=>a.order-b.order);
+}
+function normalizeOrders(){
+  unifiedCards().forEach((it,i)=>{
+    if(it.kind==="section") cfg.sections[it.key].order=i+1;
+    else cfg.custom[it.idx].order=i+1;
+  });
+}
+const ANIM_OPTS=[["inherit","عام"],["rise","صعود"],["fade","تلاشي"],["zoom","تكبير"],["none","بدون"]];
+function visualFields(prefix,obj){
+  return `
+    <div class="row"><label>نصف القطر</label>
+      <input type="range" data-bind="${prefix}.radius" data-num="1" min="0" max="44" step="1" value="${obj.radius}">
+      <span class="val">${obj.radius}</span></div>
+    ${rowColorAt("لون الخلفية",prefix+".bg",obj.bg)}
+    ${rowColorAt("لون النص",prefix+".ink",obj.ink)}
+    <div class="row"><label>أورورا</label><span class="sw"><input type="checkbox" data-bind="${prefix}.aurora" data-bool="1"${obj.aurora?" checked":""}><i></i></span></div>
+    <div class="row"><label>حافة متحركة</label><span class="sw"><input type="checkbox" data-bind="${prefix}.edge" data-bool="1"${obj.edge?" checked":""}><i></i></span></div>
+    <div class="row"><label>الحركة</label><select data-bind="${prefix}.anim">
+      ${ANIM_OPTS.map(([v,t])=>`<option value="${v}"${obj.anim===v?" selected":""}>${t}</option>`).join("")}</select></div>`;
+}
+function rowColorAt(label,path,v){
+  const shown=/^#[0-9a-f]{6}$/i.test(v||"")?v:"#d4af37";
+  return `<div class="row"><label>${label}</label>
+    <input type="color" data-bind="${path}" value="${shown}">
+    <input type="text" class="hex" data-bind="${path}" value="${esc(v||"")}" placeholder="افتراضي">
+    <button class="btn sm icon" data-clear="${path}" title="افتراضي">↩</button></div>`;
+}
+function customFields(c,i){
+  const p=`custom.${i}`;
+  let h=`
+    <div class="row col"><label>العنوان</label><input type="text" data-bind="${p}.title" value="${esc(c.title)}"></div>`;
+  if(c.type!=="divider"&&c.type!=="button")
+    h+=`<div class="row col"><label>النص</label><textarea data-bind="${p}.body" placeholder="اكتب ما تريد">${esc(c.body)}</textarea></div>`;
+  if(c.type==="image") h+=`
+    <div class="row"><label>رفع صورة</label><input type="file" accept="image/*" data-upload="${i}" style="flex:1;min-width:0;font-size:13px"></div>
+    <img class="thumb${c.image?" show":""}" src="${esc(c.image&&c.image.startsWith("data:")?c.image:"")}" alt="">
+    <div class="row col"><label>رابط الصورة</label><input type="url" data-bind="${p}.image" value="${esc(c.image&&!c.image.startsWith("data:")?c.image:"")}" placeholder="https://…" style="direction:ltr;text-align:left"></div>`;
+  if(c.type==="button") h+=`
+    <div class="row col"><label>نص الزر</label><input type="text" data-bind="${p}.btnText" value="${esc(c.btnText)}"></div>
+    <div class="row col"><label>الرابط</label><input type="url" data-bind="${p}.link" value="${esc(c.link)}" placeholder="https://…" style="direction:ltr;text-align:left"></div>`;
+  if(c.type==="tasbih") h+=`
+    <div class="row"><label>الهدف</label>
+      <input type="range" data-bind="${p}.target" data-num="1" min="1" max="1000" step="1" value="${c.target||33}">
+      <span class="val">${c.target||33}</span></div>`;
+  h+=`
+    <div class="row"><label>الأيقونة</label><input type="text" data-bind="${p}.icon" value="${esc(c.icon)}" maxlength="4" style="flex:0 0 80px;text-align:center;font-size:18px">
+      <label style="flex:0 0 auto">المحاذاة</label><select data-bind="${p}.align">
+        ${[["right","يمين"],["center","وسط"],["left","يسار"]].map(([v,t])=>`<option value="${v}"${c.align===v?" selected":""}>${t}</option>`).join("")}
+      </select></div>
+    ${rowColorAt("لون التمييز",p+".accent",c.accent)}
+    <div class="row"><label>حجم الخط</label>
+      <input type="range" data-bind="${p}.fontSize" data-num="1" min="12" max="34" step="1" value="${c.fontSize||16}">
+      <span class="val">${c.fontSize||16}</span></div>`;
+  h+=visualFields(p,c);
+  h+=`<div class="actions">
+        <button class="btn sm" data-dup="${i}">⧉ نسخ</button>
+        <button class="btn sm danger" data-del="${i}">🗑️ حذف</button>
+      </div>`;
+  return h;
+}
+function renderCards(){
+  const list=unifiedCards();
+  $("#cardsList").innerHTML=list.map((it,pos)=>{
+    const isSec=it.kind==="section";
+    const obj=isSec?cfg.sections[it.key]:cfg.custom[it.idx];
+    const meta=isSec?SECTION_META[it.key]:TYPE_META[obj.type];
+    const name=isSec?meta.name:(obj.title||meta.name);
+    const key=it.kind+":"+it.key;
+    return `<div class="card-item${obj.show?"":" off"}${openKey===key?" open":""}" data-key="${key}">
+      <div class="card-head">
+        <span class="ic">${isSec?meta.icon:(obj.icon||meta.icon)}</span>
+        <span class="nm">${esc(name)}<br><span class="tp">${isSec?"أساسية":meta.name}</span></span>
+        <button class="btn sm icon" data-move="${pos}:-1" ${pos===0?"disabled style='opacity:.35'":""}>▲</button>
+        <button class="btn sm icon" data-move="${pos}:1" ${pos===list.length-1?"disabled style='opacity:.35'":""}>▼</button>
+        <span class="sw"><input type="checkbox" data-show="${key}"${obj.show?" checked":""}><i></i></span>
+        <button class="btn sm icon" data-open="${key}">${openKey===key?"▴":"▾"}</button>
+      </div>
+      <div class="card-body">
+        <div class="row"><label>الصفحة</label>
+          <select data-bind="${isSec?"sections."+it.key:"custom."+it.idx}.page">${pageOpts(obj.page||"home")}</select></div>
+        ${isSec?visualFields("sections."+it.key,obj):customFields(obj,it.idx)}
+      </div>
+    </div>`;
+  }).join("");
+}
+function renderAdd(){
+  $("#addGrid").innerHTML=Object.keys(TYPE_META).map(t=>
+    `<button class="add-btn" data-add="${t}"><span>${TYPE_META[t].icon}</span>${TYPE_META[t].name}</button>`).join("");
+}
+function renderAll(){renderCards();renderNav();renderBar();renderColors();renderMotion();renderTexts();renderPresets()}
+
+/* ================= أحداث عامة ================= */
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.dataset&&el.dataset.bind){
+    let v=el.type==="checkbox"?el.checked:el.value;
+    if(el.dataset.num) v=parseFloat(v);
+    if(el.dataset.bool) v=!!el.checked;
+    setPath(cfg,el.dataset.bind,v);
+    if(el.type==="range"){
+      const badge=el.parentElement.querySelector(".val");
+      if(badge) badge.textContent=v+(badge.textContent.replace(/^[-\d.]+/,"")||"");
+    }
+    if(el.type==="color"){
+      const hex=el.parentElement.querySelector(".hex");
+      if(hex) hex.value=v;
+    }
+    if(el.classList.contains("hex")){
+      const col=el.parentElement.querySelector("input[type=color]");
+      if(col&&/^#[0-9a-f]{6}$/i.test(v)) col.value=v;
+    }
+    const bp=el.dataset.bind;
+    if(cfg.preset!=="custom"&&!bp.startsWith("texts.")&&!bp.startsWith("custom.")
+       &&!bp.startsWith("nav.items.")&&!bp.startsWith("pages.")&&!bp.endsWith(".page")){
+      cfg.preset="custom";renderPresets();
+    }
+    sync();
+  }
+});
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.dataset&&el.dataset.navshow){
+    const it=cfg.nav.items.find(x=>x.id===el.dataset.navshow);
+    if(it){it.show=el.checked;el.closest(".card-item").classList.toggle("off",!el.checked);sync()}
+  }
+  if(el.dataset&&el.dataset.bind&&(el.dataset.bind.startsWith("pages.")
+     ||el.dataset.bind.startsWith("nav.items."))){
+    renderCards();renderNav();
+  }
+  if(el.dataset&&el.dataset.show){
+    const [kind,key]=el.dataset.show.split(":");
+    if(kind==="section") cfg.sections[key].show=el.checked;
+    else{const c=cfg.custom.find(x=>x.id===key);if(c)c.show=el.checked}
+    el.closest(".card-item").classList.toggle("off",!el.checked);
+    sync();
+  }
+  if(el.dataset&&el.dataset.upload!==undefined&&el.files&&el.files[0]){
+    const i=+el.dataset.upload,file=el.files[0];
+    if(file.size>2.5*1024*1024){popup("الصورة كبيرة","اختر صورة أصغر من 2.5 ميغابايت.",{err:true});el.value="";return}
+    const r=new FileReader();
+    r.onload=()=>{cfg.custom[i].image=r.result;renderCards();sync();popup("تم رفع الصورة","",{auto:1400})};
+    r.onerror=()=>popup("تعذّر رفع الصورة","حاول مرة أخرى.",{err:true});
+    r.readAsDataURL(file);
+  }
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-open],[data-move],[data-add],[data-dup],[data-del],[data-clear],[data-preset],[data-navopen],[data-navmove],[data-navdel],[data-navicon],[data-pageopen],[data-pagedel],[data-pageicon],[data-pagebtn]");
+  if(!t) return;
+  if(t.dataset.open!==undefined&&t.hasAttribute("data-open")){
+    openKey=openKey===t.dataset.open?null:t.dataset.open;renderCards();return;
+  }
+  if(t.hasAttribute("data-move")){
+    const [pos,dir]=t.dataset.move.split(":").map(Number);
+    const list=unifiedCards(),other=list[pos+dir];
+    if(!other) return;
+    const a=list[pos];
+    const getO=it=>it.kind==="section"?cfg.sections[it.key]:cfg.custom[it.idx];
+    const tmp=getO(a).order;getO(a).order=getO(other).order;getO(other).order=tmp;
+    normalizeOrders();renderCards();sync();return;
+  }
+  if(t.hasAttribute("data-add")){
+    const type=t.dataset.add,m=TYPE_META[type];
+    const maxOrder=Math.max(5,...unifiedCards().map(x=>x.order));
+    const item={id:newId(),type,title:m.title||"",body:m.body||"",icon:m.icon,
+      image:"",link:"",btnText:m.btnText||"",target:type==="tasbih"?33:0,
+      align:"center",bg:"",ink:"",accent:"",fontSize:16,radius:cfg.cards.radius,
+      show:true,order:maxOrder+1,page:"home",aurora:true,edge:true,anim:"inherit"};
+    cfg.custom.push(item);openKey="custom:"+item.id;
+    renderCards();sync();
+    const el=document.querySelector(`[data-key="custom:${item.id}"]`);
+    if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  if(t.hasAttribute("data-dup")){
+    const src=cfg.custom[+t.dataset.dup];if(!src)return;
+    const copy=clone(src);copy.id=newId();
+    copy.order=Math.max(...unifiedCards().map(x=>x.order))+1;
+    cfg.custom.push(copy);openKey="custom:"+copy.id;renderCards();sync();return;
+  }
+  if(t.hasAttribute("data-del")){
+    const i=+t.dataset.del,c=cfg.custom[i];if(!c)return;
+    popup("حذف البطاقة؟",c.title||TYPE_META[c.type].name,{icon:"🗑️",buttons:[
+      {t:"إلغاء"},
+      {t:"حذف",danger:true,fn:()=>{cfg.custom.splice(i,1);normalizeOrders();openKey=null;renderCards();sync()}}
+    ]});
+    return;
+  }
+  if(t.hasAttribute("data-navopen")){
+    openNavKey=openNavKey===t.dataset.navopen?null:t.dataset.navopen;renderNav();return;
+  }
+  if(t.hasAttribute("data-pageopen")){
+    openPageKey=openPageKey===t.dataset.pageopen?null:t.dataset.pageopen;renderNav();return;
+  }
+  if(t.hasAttribute("data-navmove")){
+    const [pos,dir]=t.dataset.navmove.split(":").map(Number);
+    const sorted=cfg.nav.items.slice().sort((a,b)=>a.order-b.order);
+    if(!sorted[pos]||!sorted[pos+dir]) return;
+    const tmp=sorted[pos];sorted[pos]=sorted[pos+dir];sorted[pos+dir]=tmp;
+    sorted.forEach((it,i)=>it.order=i+1);
+    renderNav();sync();return;
+  }
+  if(t.hasAttribute("data-navicon")){
+    const [i,ic]=t.dataset.navicon.split(/:(.+)/).filter(Boolean);
+    cfg.nav.items[+i].icon=ic;renderNav();sync();return;
+  }
+  if(t.hasAttribute("data-pageicon")){
+    const [i,ic]=t.dataset.pageicon.split(/:(.+)/).filter(Boolean);
+    cfg.pages[+i].icon=ic;renderNav();renderCards();sync();return;
+  }
+  if(t.hasAttribute("data-navdel")){
+    const i=+t.dataset.navdel,it=cfg.nav.items[i];if(!it||CORE_NAV.includes(it.id))return;
+    popup("حذف زر القائمة؟",it.label,{icon:"🗑️",buttons:[
+      {t:"إلغاء"},
+      {t:"حذف",danger:true,fn:()=>{cfg.nav.items.splice(i,1);
+        cfg.nav.items.slice().sort((a,b)=>a.order-b.order).forEach((x,j)=>x.order=j+1);
+        openNavKey=null;renderNav();sync()}}
+    ]});
+    return;
+  }
+  if(t.hasAttribute("data-pagebtn")){
+    const pg=cfg.pages[+t.dataset.pagebtn];if(!pg)return;
+    const it=addNavButtonForPage(pg);openNavKey=it.id;renderNav();sync();return;
+  }
+  if(t.hasAttribute("data-pagedel")){
+    const i=+t.dataset.pagedel,pg=cfg.pages[i];if(!pg)return;
+    popup("حذف الصفحة؟",pg.title+" — تعود بطاقاتها وأزرارها إلى أوقات الأذان.",{icon:"🗑️",buttons:[
+      {t:"إلغاء"},
+      {t:"حذف",danger:true,fn:()=>{
+        cfg.pages.splice(i,1);
+        for(const k in cfg.sections) if(cfg.sections[k].page===pg.id) cfg.sections[k].page="home";
+        cfg.custom.forEach(c=>{if(c.page===pg.id)c.page="home"});
+        cfg.nav.items.forEach(it=>{if(it.target===pg.id)it.target="home"});
+        openPageKey=null;renderCards();renderNav();sync()}}
+    ]});
+    return;
+  }
+  if(t.hasAttribute("data-clear")){
+    setPath(cfg,t.dataset.clear,"");
+    const row=t.parentElement,hex=row.querySelector(".hex");
+    if(hex)hex.value="";
+    sync();return;
+  }
+  if(t.hasAttribute("data-preset")){
+    const p=PRESETS.find(x=>x.id===t.dataset.preset);if(!p)return;
+    const keep={texts:cfg.texts,custom:cfg.custom,sections:cfg.sections,
+                navItems:cfg.nav.items,pages:cfg.pages};
+    cfg=deepMerge(cfg,p.patch);
+    cfg.texts=keep.texts;cfg.custom=keep.custom;
+    cfg.nav.items=keep.navItems;cfg.pages=keep.pages;
+    for(const k in cfg.sections){cfg.sections[k].bg="";cfg.sections[k].ink="";cfg.sections[k].radius=cfg.cards.radius;
+      cfg.sections[k].aurora=cfg.cards.aurora;cfg.sections[k].edge=cfg.cards.edge}
+    cfg.preset=p.id;
+    renderAll();sync();
+    popup("تم تطبيق القالب",p.name,{icon:"👑",auto:1500});
+    return;
+  }
+});
+
+/* ================= التبويبات والمعاينة ================= */
+$("#tabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-tab]");if(!b)return;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.dataset.panel===b.dataset.tab));
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+$("#segWidth").addEventListener("click",e=>{
+  const b=e.target.closest("[data-w]");if(!b)return;
+  document.querySelectorAll("#segWidth button").forEach(x=>x.classList.toggle("on",x===b));
+  $("#phoneBox").classList.toggle("wide",b.dataset.w==="wide");
+});
+$("#btnRefresh").onclick=()=>{preview.src="index.html?preview=1&t="+Date.now()};
+
+/* ================= الحفظ والأدوات ================= */
+function saveAndOpen(){
+  try{
+    localStorage.setItem("muezzinDesign",JSON.stringify(cfg));
+    popup("تم الحفظ والتطبيق","جارٍ فتح التطبيق…",{auto:900});
+    setTimeout(()=>{location.href="index.html"},950);
+  }catch(e){popup("تعذّر الحفظ","مساحة التخزين ممتلئة، جرّب صورة أصغر.",{err:true})}
+}
+$("#btnSave").onclick=saveAndOpen;
+$("#btnSaveTop").onclick=saveAndOpen;
+const openApp=()=>{sync();location.href="index.html"};
+$("#btnOpen").onclick=openApp;
+$("#btnOpenTop").onclick=openApp;
+
+$("#btnExport").onclick=()=>{
+  const blob=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="muezzin-design.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  popup("تم التصدير","muezzin-design.json",{icon:"⬇️",auto:1600});
+};
+$("#btnImport").onclick=()=>$("#importFile").click();
+$("#importFile").addEventListener("change",e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!data||typeof data!=="object") throw 0;
+      cfg=deepMerge(DEFAULTS,data);
+      if(!Array.isArray(cfg.custom)) cfg.custom=[];
+      cfg.custom=cfg.custom.filter(c=>c&&TYPE_META[c.type]).map(c=>Object.assign(
+        {id:newId(),title:"",body:"",icon:"✦",image:"",link:"",btnText:"",target:0,align:"center",
+         bg:"",ink:"",accent:"",fontSize:16,radius:24,show:true,order:99,page:"home",aurora:true,edge:true,anim:"inherit"},c));
+      ensureNavPages();normalizeOrders();openKey=null;openNavKey=null;openPageKey=null;renderAll();sync();
+      popup("تم الاستيراد","طُبّقت الإعدادات على المعاينة.",{icon:"⬆️"});
+    }catch(err){popup("ملف غير صالح","تأكد أن الملف JSON من هذا الاستوديو.",{err:true})}
+  };
+  r.readAsText(f);
+});
+$("#btnCopy").onclick=async()=>{
+  const txt=JSON.stringify(cfg,null,2);
+  try{await navigator.clipboard.writeText(txt);popup("تم النسخ","الإعدادات في الحافظة.",{icon:"📋",auto:1600})}
+  catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");popup("تم النسخ","الإعدادات في الحافظة.",{icon:"📋",auto:1600})}
+    catch(e2){popup("تعذّر النسخ","استخدم تصدير ملف JSON.",{err:true})}
+    ta.remove();
+  }
+};
+$("#btnReset").onclick=()=>{
+  popup("إعادة الافتراضي؟","ستعود كل الإعدادات والبطاقات كما كانت.",{icon:"↩️",buttons:[
+    {t:"إلغاء"},
+    {t:"إعادة",danger:true,fn:()=>{cfg=clone(DEFAULTS);openKey=null;openNavKey=null;openPageKey=null;renderAll();sync();
+      popup("تمت الإعادة","التصميم الافتراضي الآن.",{auto:1500})}}
+  ]});
+};
+
+$("#addNavItem").onclick=()=>{
+  const order=Math.max(0,...cfg.nav.items.map(x=>x.order))+1;
+  const it={id:"n"+newId(),label:"زر جديد",icon:"⭐",show:true,order,target:"home"};
+  cfg.nav.items.push(it);openNavKey=it.id;renderNav();sync();
+};
+$("#addPage").onclick=()=>{
+  const pg={id:"p"+newId(),title:"صفحة جديدة",icon:"⭐"};
+  cfg.pages.push(pg);
+  if($("#autoPageNav").checked) addNavButtonForPage(pg);
+  openPageKey=pg.id;renderCards();renderNav();sync();
+};
+
+/* ================= بدء ================= */
+renderAdd();
+renderAll();
+sync();
+</script>
+</body>
+</html>
