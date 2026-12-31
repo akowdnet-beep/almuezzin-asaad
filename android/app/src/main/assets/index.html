@@ -77,6 +77,25 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 .popup .pOrn{color:var(--accent);font-size:20px;letter-spacing:6px}
 .popup h2{margin:6px 0 8px;font-size:21px;color:var(--primary)}
 .popup p{margin:0 0 6px;font-size:16px;line-height:1.8;color:var(--ink)}
+.hijri{text-align:center;color:var(--primary);margin-top:6px;font-size:15px;font-weight:700;line-height:1.8}
+.hijri .occ{color:var(--accent2);font-weight:600;font-size:14px}
+.card h2{margin:0 0 6px;font-size:20px;color:var(--primary);text-align:center}
+.qiblaWrap{text-align:center}
+.compass{position:relative;width:190px;height:190px;margin:8px auto;border-radius:50%;border:2px solid var(--border);background:var(--card-solid);box-shadow:inset 0 0 0 8px var(--active)}
+.compass .dir{position:absolute;font-weight:800;color:var(--muted);font-size:15px}
+.compass .n{top:8px;left:50%;transform:translateX(-50%);color:var(--accent2)}
+.compass .s{bottom:8px;left:50%;transform:translateX(-50%)}
+.compass .e{right:12px;top:50%;transform:translateY(-50%)}
+.compass .w{left:12px;top:50%;transform:translateY(-50%)}
+#qiblaArrow{position:absolute;inset:0;transition:transform .25s ease}
+#qiblaArrow svg{width:100%;height:100%}
+.qiblaInfo{font-size:16px;line-height:1.9}
+.qiblaInfo b{color:var(--primary)}
+#dhikrText{font-size:20px;line-height:2;text-align:center;min-height:76px;display:flex;align-items:center;justify-content:center;padding:4px 2px}
+#dhikrCount{font-size:34px;font-weight:800;color:var(--primary);text-align:center;direction:ltr}
+#dhikrProg{text-align:center;color:var(--muted);font-size:14px;margin-top:2px}
+.dhikrBtns{display:flex;gap:10px}
+.dhikrBtns button{flex:1}
 </style>
 </head>
 <body>
@@ -88,12 +107,40 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 <div class="card">
 <div class="loc" id="locName">الخرطوم، السودان</div>
 <div class="date" id="dateLine"></div>
+<div class="hijri" id="hijriLine"></div>
 <div class="next"><div class="name" id="nextName"></div><div class="count" id="count">--:--:--</div></div>
 </div>
 
 <div class="card"><table id="times"></table></div>
 
 <div class="card" id="toggles"></div>
+
+<div class="card">
+<h2>🕋 اتجاه القبلة</h2>
+<div class="qiblaWrap">
+<div class="compass">
+<span class="dir n">ش</span><span class="dir s">ج</span><span class="dir e">ق</span><span class="dir w">غ</span>
+<div id="qiblaArrow"><svg viewBox="0 0 100 100"><polygon points="50,10 57,50 50,44 43,50" fill="var(--accent)"/><circle cx="50" cy="50" r="5" fill="var(--primary)"/><text x="50" y="30" text-anchor="middle" font-size="11">🕋</text></svg></div>
+</div>
+<div class="qiblaInfo" id="qiblaInfo"></div>
+<button id="compassBtn" class="ghost">🧭 تفعيل البوصلة الحية</button>
+<div class="note" id="compassNote">بدون بوصلة: وجّه أعلى هاتفك نحو الشمال، والسهم يشير إلى القبلة.</div>
+</div>
+</div>
+
+<div class="card">
+<h2>🤲 أذكار بعد الصلاة</h2>
+<div id="dhikrText"></div>
+<div id="dhikrCount"></div>
+<div id="dhikrProg"></div>
+<button id="dhikrTap">سبّح</button>
+<div class="dhikrBtns">
+<button id="dhikrPrev" class="ghost">السابق</button>
+<button id="dhikrReset" class="ghost">من البداية</button>
+<button id="dhikrNext" class="ghost">التالي</button>
+</div>
+<div class="note" style="margin-top:8px">اضغط «سبّح» مع كل ذكر، وينتقل تلقائيًا للذي بعده. السور الثلاث تُقرأ ثلاثًا بعد الفجر والمغرب.</div>
+</div>
 
 <div class="footer">
 <div class="orn">✦ ❁ ✦</div>
@@ -140,8 +187,16 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 <div class="switch"><span>🌙 الوضع الليلي</span><input type="checkbox" id="nightToggle"></div>
 
 <h3>الأذان</h3>
+<label for="remindSel">تنبيه قبل الأذان</label>
+<select id="remindSel">
+<option value="0">بدون تنبيه</option>
+<option value="5">قبل 5 دقائق</option>
+<option value="10">قبل 10 دقائق</option>
+<option value="15">قبل 15 دقيقة</option>
+<option value="20">قبل 20 دقيقة</option>
+<option value="30">قبل 30 دقيقة</option>
+</select>
 <button id="testBtn" class="ghost">▶ استمع للأذان</button>
-<button id="stopBtn" class="ghost" style="display:none">⏹ إيقاف</button>
 <div class="note" style="margin-top:10px">الأذان بصوت المؤذن اسعد السر رحمه الله في كل الأوقات.<br>الأوقات تُحسب فلكيًا من إحداثيات مدينتك، وقد تختلف دقيقة عن تقويم مسجدك المحلي.</div>
 </div>
 </div>
@@ -207,6 +262,8 @@ state.city=state.city||0; state.method=state.method||'egypt'; state.asr=state.as
 state.on=state.on||{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true};
 state.theme=state.theme||'cream'; state.night=!!state.night;
 if(state.gps===undefined)state.gps=null;
+state.manual=!!state.manual;
+if(state.remind===undefined)state.remind=10;
 if(!CITIES[state.city])state.city=0;
 function save(){localStorage.setItem('muezzin',JSON.stringify(state))}
 
@@ -298,7 +355,7 @@ function showResults(q){
   }
 }
 function selectCity(i){
-  state.city=i;state.gps=null;save();render();showResults(search.value);
+  state.city=i;state.gps=null;state.manual=true;save();render();showResults(search.value);
 }
 search.oninput=()=>showResults(search.value);
 citySel.onchange=()=>selectCity(+citySel.value);
@@ -306,6 +363,9 @@ document.getElementById('methodSel').value=state.method;
 document.getElementById('asrSel').value=state.asr;
 document.getElementById('methodSel').onchange=e=>{state.method=e.target.value;save();render()};
 document.getElementById('asrSel').onchange=e=>{state.asr=+e.target.value;save();render()};
+document.getElementById('remindSel').value=String(state.remind);
+document.getElementById('remindSel').onchange=e=>{state.remind=+e.target.value;save();render();
+  showPopup('تنبيه قبل الأذان',state.remind?('سيصلك تنبيه قبل كل أذان بـ'+state.remind+' دقائق.'):'أُلغي التنبيه قبل الأذان.')};
 
 const popupOverlay=document.getElementById('popupOverlay');
 function showPopup(title,msg){
@@ -339,7 +399,7 @@ function locationOk(lat,lng,nativeCity,nativeCountry){
   // screen on the old city (Khartoum) or on a bare «موقعي الحالي».
   const cityName=(nativeCity||'').trim()||c[0];
   const countryName=(nativeCountry||'').trim()||c[1];
-  state.city=near.index;
+  state.city=near.index;state.manual=false;
   state.gps={lat:lat,lng:lng,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
     name:cityName+'، '+countryName,city:near.index};
   save();setLocating(false);
@@ -353,6 +413,25 @@ function locationFail(msg){
 }
 window.onNativeLocation=(lat,lng,city,country)=>locationOk(lat,lng,city,country);
 window.onNativeLocationError=msg=>locationFail(msg);
+// City changes by itself as soon as location permission is granted (and on
+// opening the app when permission was granted earlier but no city was ever
+// detected) — unless the user picked a city manually.
+function autoLocateIfNeeded(){
+  if(state.gps||state.manual||locating)return 'skip';
+  if(window.AndroidBridge&&window.AndroidBridge.requestLocation){
+    setLocating(true);
+    try{window.AndroidBridge.requestLocation();return 'locate'}catch(e){setLocating(false)}
+  }
+  return 'skip';
+}
+window.onLocationPermissionGranted=()=>autoLocateIfNeeded();
+function autoLocateOnStart(){
+  const b=window.AndroidBridge;
+  if(!b||!b.hasLocationPermission)return;
+  let granted=false;try{granted=b.hasLocationPermission()}catch(e){}
+  if(!granted)return;
+  if(autoLocateIfNeeded()==='skip'&&b.maybeExactAlarm){try{b.maybeExactAlarm()}catch(e){}}
+}
 gpsBtn.onclick=()=>{
   if(locating)return;
   setLocating(true);
@@ -379,9 +458,13 @@ const toggles=document.getElementById('toggles');
 });
 
 const audio=document.getElementById('adhanAudio');
-document.getElementById('testBtn').onclick=()=>{audio.currentTime=0;audio.play();document.getElementById('stopBtn').style.display='block'};
-document.getElementById('stopBtn').onclick=()=>{audio.pause();document.getElementById('stopBtn').style.display='none'};
-audio.onended=()=>document.getElementById('stopBtn').style.display='none';
+const testBtn=document.getElementById('testBtn');
+function setTestBtn(playing){testBtn.textContent=playing?'⏹ إيقاف':'▶ استمع للأذان'}
+testBtn.onclick=()=>{
+  if(audio.paused){audio.currentTime=0;audio.play();setTestBtn(true)}
+  else{audio.pause();setTestBtn(false)}
+};
+audio.onended=()=>setTestBtn(false);
 
 function fmt(h){let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){mm=0;hh=(hh+1)%24}
   const ap=hh<12?'ص':'م';let h12=hh%12;if(h12===0)h12=12;
@@ -400,6 +483,110 @@ function place(){
   return{name:CITIES[state.city][0]+'، '+CITIES[state.city][1],lat:CITIES[state.city][2],lng:CITIES[state.city][3],tz:CITIES[state.city][4]};
 }
 
+
+/* ===== Hijri date + occasions ===== */
+const OCCASIONS={'1-1':'رأس السنة الهجرية','1-10':'يوم عاشوراء','3-12':'المولد النبوي الشريف','7-27':'ليلة الإسراء والمعراج','8-15':'ليلة النصف من شعبان','9-1':'بداية شهر رمضان','9-27':'ليلة القدر (تُتحرّى في العشر الأواخر)','10-1':'عيد الفطر المبارك','12-9':'يوم عرفة','12-10':'عيد الأضحى المبارك','12-11':'أيام التشريق','12-12':'أيام التشريق','12-13':'أيام التشريق'};
+function hijriParts(date,tz){
+  const parts=new Intl.DateTimeFormat('en-u-ca-islamic',{timeZone:tz,day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date);
+  const o={};parts.forEach(p=>o[p.type]=+p.value);return o;
+}
+let occCache={key:'',html:''};
+function hijriLine(p){
+  const now=new Date();
+  const key=p.tz+'|'+now.toDateString();
+  if(occCache.key===key)return occCache.html;
+  const full=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{timeZone:p.tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  let occ='';
+  for(let i=0;i<380;i++){
+    const h=hijriParts(new Date(now.getTime()+i*86400000),p.tz);
+    const name=OCCASIONS[h.month+'-'+h.day];
+    if(name){
+      occ=i===0?('اليوم: '+name):('المناسبة القادمة: '+name+' — بعد '+(i===1?'يوم واحد':i===2?'يومين':i+' يومًا'));
+      break;
+    }
+  }
+  const html='🌙 '+full+(occ?'<br><span class="occ">'+occ+'</span>':'');
+  occCache={key:key,html:html};
+  return html;
+}
+
+/* ===== Qibla ===== */
+const KAABA={lat:21.4225,lng:39.8262};
+let qiblaBearing=0,compassHeading=null;
+function qiblaFrom(lat,lng){
+  const phi1=lat*D,phi2=KAABA.lat*D,dl=(KAABA.lng-lng)*D;
+  const y=Math.sin(dl),x=Math.cos(phi1)*Math.tan(phi2)-Math.sin(phi1)*Math.cos(dl);
+  const bearing=(Math.atan2(y,x)/D+360)%360;
+  const a=Math.sin((phi2-phi1)/2)**2+Math.cos(phi1)*Math.cos(phi2)*Math.sin(dl/2)**2;
+  const km=Math.round(12742*Math.asin(Math.sqrt(a)));
+  return{bearing:bearing,km:km};
+}
+const DIRS=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'];
+function updateQibla(p){
+  const q=qiblaFrom(p.lat,p.lng);qiblaBearing=q.bearing;
+  const dir=DIRS[Math.round(q.bearing/45)%8];
+  document.getElementById('qiblaInfo').innerHTML=
+    'القبلة من <b>'+p.name+'</b>: <b>'+Math.round(q.bearing)+'°</b> نحو <b>'+dir+'</b><br>المسافة إلى مكة المكرمة: <b>'+q.km.toLocaleString('ar')+' كم</b>';
+  drawQiblaArrow();
+}
+function drawQiblaArrow(){
+  const rot=compassHeading===null?qiblaBearing:(qiblaBearing-compassHeading+360)%360;
+  document.getElementById('qiblaArrow').style.transform='rotate('+rot+'deg)';
+}
+function onOrient(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
+  else if(e.absolute&&typeof e.alpha==='number')h=(360-e.alpha)%360;
+  if(h===null)return;
+  compassHeading=h;drawQiblaArrow();
+  document.getElementById('compassNote').textContent='البوصلة الحية تعمل: أدر الهاتف حتى يشير السهم للأعلى نحو القبلة.';
+}
+document.getElementById('compassBtn').onclick=()=>{
+  const start=()=>{window.addEventListener('deviceorientationabsolute',onOrient,true);
+    window.addEventListener('deviceorientation',onOrient,true);
+    document.getElementById('compassNote').textContent='جارٍ تفعيل البوصلة… حرّك الهاتف على شكل رقم 8 لمعايرتها.'};
+  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')start()}).catch(()=>{});
+  }else start();
+};
+
+/* ===== Adhkar after prayer ===== */
+const ADHKAR=[
+ ['أَسْتَغْفِرُ اللهَ',3],
+ ['اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',1],
+ ['لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ',1],
+ ['سُبْحَانَ اللهِ',33],
+ ['الْحَمْدُ لِلَّهِ',33],
+ ['اللهُ أَكْبَرُ',33],
+ ['لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',1],
+ ['آية الكرسي: اللهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',1],
+ ['سورة الإخلاص: قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',1],
+ ['سورة الفلق: قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',1],
+ ['سورة الناس: قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',1]
+];
+let dhikrIdx=0,dhikrDone=0;
+function drawDhikr(){
+  const d=ADHKAR[dhikrIdx];
+  document.getElementById('dhikrText').textContent=d[0];
+  document.getElementById('dhikrCount').textContent=dhikrDone+' / '+d[1];
+  document.getElementById('dhikrProg').textContent='الذكر '+(dhikrIdx+1)+' من '+ADHKAR.length;
+  document.getElementById('dhikrTap').textContent=dhikrIdx===ADHKAR.length-1&&dhikrDone>=d[1]?'تقبل الله 🤲':'سبّح';
+}
+document.getElementById('dhikrTap').onclick=()=>{
+  const d=ADHKAR[dhikrIdx];
+  if(dhikrDone<d[1])dhikrDone++;
+  if(navigator.vibrate)navigator.vibrate(15);
+  if(dhikrDone>=d[1]&&dhikrIdx<ADHKAR.length-1){
+    if(navigator.vibrate)navigator.vibrate([30,40,30]);
+    dhikrIdx++;dhikrDone=0;
+  }
+  drawDhikr();
+};
+document.getElementById('dhikrNext').onclick=()=>{if(dhikrIdx<ADHKAR.length-1){dhikrIdx++;dhikrDone=0;drawDhikr()}};
+document.getElementById('dhikrPrev').onclick=()=>{if(dhikrIdx>0){dhikrIdx--;dhikrDone=0;drawDhikr()}};
+document.getElementById('dhikrReset').onclick=()=>{dhikrIdx=0;dhikrDone=0;drawDhikr()};
+drawDhikr();
+
 let todayTimes=null,nextInfo=null;
 function computeFor(y,mo,d){
   const p=place(),date=new Date(Date.UTC(y,mo-1,d,12));
@@ -410,7 +597,9 @@ function render(){
   document.getElementById('locName').textContent=p.name;
   const hijri=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{timeZone:p.tz,day:'numeric',month:'long',year:'numeric'}).format(new Date());
   const greg=new Intl.DateTimeFormat('ar',{timeZone:p.tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
-  document.getElementById('dateLine').textContent=greg+' • '+hijri;
+  document.getElementById('dateLine').textContent=greg;
+  document.getElementById('hijriLine').innerHTML=hijriLine(p);
+  updateQibla(p);
   todayTimes=computeFor(n.y,n.mo,n.d);
   const nowH=n.h+n.mi/60+n.se/3600;
   let next=null;
@@ -433,7 +622,9 @@ function scheduleNative(){
     for(const k of ['fajr','dhuhr','asr','maghrib','isha']){
       if(!state.on[k])continue;
       const utcMs=Date.UTC(y,mo-1,d)+ (t[k]-off)*3600000;
-      if(utcMs>Date.now())list.push({t:utcMs,name:NAMES[k]});
+      if(utcMs>Date.now())list.push({t:utcMs,name:NAMES[k],type:'adhan'});
+      const rMs=utcMs-(state.remind||0)*60000;
+      if(state.remind>0&&rMs>Date.now())list.push({t:rMs,name:NAMES[k],type:'reminder',mins:state.remind});
     }
   }
   try{window.AndroidBridge.schedule(JSON.stringify(list))}catch(e){}
@@ -450,6 +641,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
 applyTheme();
 showResults('');
 render();
+autoLocateOnStart();
 setInterval(render,60000);
 </script>
 </body>

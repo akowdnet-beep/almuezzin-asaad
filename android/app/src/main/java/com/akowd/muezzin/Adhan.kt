@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.RingtoneManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -21,6 +22,34 @@ class AdhanReceiver : BroadcastReceiver() {
             .putExtra("name", intent.getStringExtra("name") ?: "الصلاة")
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc)
         else context.startService(svc)
+    }
+}
+
+class ReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val name = intent.getStringExtra("name") ?: "الصلاة"
+        val mins = intent.getIntExtra("mins", 0)
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(NotificationChannel(
+                "reminder", "تنبيه قبل الأذان", NotificationManager.IMPORTANCE_HIGH).apply {
+                enableVibration(true)
+            })
+        }
+        val openPi = PendingIntent.getActivity(context, 97,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val notif = Notification.Builder(context, "reminder")
+            .setContentTitle("اقترب وقت صلاة $name")
+            .setContentText("بعد $mins دقائق يؤذَّن لصلاة $name بصوت المؤذن اسعد السر رحمه الله")
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentIntent(openPi)
+            .setAutoCancel(true)
+            .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+            .setVibrate(longArrayOf(0, 250, 150, 250))
+            .build()
+        try { nm.notify((System.currentTimeMillis() / 1000).toInt(), notif) }
+        catch (e: Exception) { }
     }
 }
 

@@ -33,6 +33,7 @@ import org.json.JSONObject
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var pendingLocation = false
+    private var pendingExactAlarm = false
     private var locationListener: LocationListener? = null
     private val handler = Handler(Looper.getMainLooper())
 
@@ -65,6 +66,15 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun requestLocation() {
             runOnUiThread { startLocation() }
+        }
+
+        @JavascriptInterface
+        fun hasLocationPermission(): Boolean = this@MainActivity.hasLocationPermission()
+
+        /** Page decided not to auto-locate; exact-alarm settings may open now. */
+        @JavascriptInterface
+        fun maybeExactAlarm() {
+            runOnUiThread { releaseExactAlarm() }
         }
     }
 
@@ -137,9 +147,24 @@ class MainActivity : Activity() {
         }
         if (wanted.isNotEmpty()) {
             requestPermissions(wanted.toTypedArray(), REQ_STARTUP)
+        } else if (hasLocationPermission()) {
+            // Permission already granted: the page auto-detects the city on
+            // load; don't jump to exact-alarm settings in the middle of it.
+            deferExactAlarm()
         } else {
             maybeExactAlarmSettings()
         }
+    }
+
+    private fun deferExactAlarm() {
+        pendingExactAlarm = true
+        handler.postDelayed({ releaseExactAlarm() }, 25000)
+    }
+
+    private fun releaseExactAlarm() {
+        if (!pendingExactAlarm) return
+        pendingExactAlarm = false
+        maybeExactAlarmSettings()
     }
 
     private fun maybeExactAlarmSettings() {
@@ -164,7 +189,20 @@ class MainActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_STARTUP) {
-            maybeExactAlarmSettings()
+            if (hasLocationPermission()) {
+                // City changes by itself the moment permission is granted:
+                // tell the page, which auto-locates unless a city was
+                // picked manually. Exact-alarm settings wait until the
+                // location finishes (or the page says to skip).
+                deferExactAlarm()
+                web.evaluateJavascript(
+                    "window.onLocationPermissionGranted?window.onLocationPermissionGranted():'skip'"
+                ) { value ->
+                    if (value == null || value.contains("skip")) releaseExactAlarm()
+                }
+            } else {
+                maybeExactAlarmSettings()
+            }
         }
         if (requestCode == REQ_LOCATION && pendingLocation) {
             pendingLocation = false
@@ -277,6 +315,7 @@ class MainActivity : Activity() {
                         JSONObject.quote(city) + "," + JSONObject.quote(country) + ")",
                     null
                 )
+                releaseExactAlarm()
             }
         }.start()
     }
@@ -287,6 +326,7 @@ class MainActivity : Activity() {
             "window.onNativeLocationError&&window.onNativeLocationError(" +
                 JSONObject.quote(msg) + ")", null
         )
+        releaseExactAlarm()
     }
 
     override fun onDestroy() {
@@ -313,9 +353,15 @@ object Scheduler {
             val t = o.getLong("t")
             val name = o.optString("name", "الصلاة")
             if (t <= System.currentTimeMillis()) continue
-            val intent = Intent(context, AdhanReceiver::class.java).putExtra("name", name)
+            val isReminder = o.optString("type") == "reminder"
+            val intent = Intent(
+                context,
+                if (isReminder) ReminderReceiver::class.java else AdhanReceiver::class.java
+            ).putExtra("name", name).putExtra("mins", o.optInt("mins", 0))
+            val code = if (isReminder) ((t / 1000) xor 0x40000000L).toInt()
+                else (t / 1000).toInt()
             val pi = PendingIntent.getBroadcast(
-                context, (t / 1000).toInt(), intent,
+                context, code, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             try {
