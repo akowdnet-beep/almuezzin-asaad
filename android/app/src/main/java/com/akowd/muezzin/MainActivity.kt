@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -39,6 +40,23 @@ class MainActivity : Activity() {
             val prefs = getSharedPreferences("adhan", Context.MODE_PRIVATE)
             prefs.edit().putString("list", json).apply()
             Scheduler.scheduleAll(this@MainActivity, json)
+        }
+
+        /** Status/navigation bars follow the chosen theme (incl. night). */
+        @JavascriptInterface
+        fun setBars(hex: String, lightBars: Boolean) {
+            runOnUiThread {
+                try {
+                    val c = Color.parseColor(hex)
+                    window.statusBarColor = c
+                    window.navigationBarColor = c
+                    @Suppress("DEPRECATION")
+                    window.decorView.systemUiVisibility = if (lightBars)
+                        View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                    else 0
+                } catch (e: Exception) { }
+            }
         }
 
         /** Native location: WebView geolocation on file:// is unreliable. */

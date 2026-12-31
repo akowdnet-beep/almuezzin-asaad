@@ -1,53 +1,89 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="cream">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>المؤذن اسعد</title>
+<script>
+try{var _s=JSON.parse(localStorage.getItem('muezzin')||'{}');
+document.documentElement.dataset.theme=_s.night?'night':(_s.theme||'cream');}catch(e){}
+</script>
 <style>
+:root,[data-theme="cream"]{--bg:#f8f2e2;--card:rgba(255,253,247,.94);--card-solid:#fffdf7;--ink:#23403a;--muted:#7a6a3f;--faint:#8a7a4d;--primary:#0f5c4d;--primary2:#12705c;--accent:#b8860b;--accent2:#a87908;--border:#e2d0a2;--border2:#eee0ba;--input-border:#ddca96;--active:#e9f4ee;--orn-rgb:184,134,11;--shadow:rgba(122,96,40,.13);--btn-shadow:rgba(15,92,77,.25);--overlay:rgba(35,64,58,.42)}
+[data-theme="emerald"]{--bg:#e7f3ec;--card:rgba(250,255,252,.95);--card-solid:#fafffc;--ink:#173d31;--muted:#4d7263;--faint:#5d8272;--primary:#0b6e4f;--primary2:#12936a;--accent:#c19a1f;--accent2:#0b6e4f;--border:#b9dcc9;--border2:#d6ecdf;--input-border:#a9d2bc;--active:#dcf2e6;--orn-rgb:11,110,79;--shadow:rgba(11,110,79,.14);--btn-shadow:rgba(11,110,79,.28);--overlay:rgba(16,61,47,.42)}
+[data-theme="sky"]{--bg:#e8f1f8;--card:rgba(252,254,255,.95);--card-solid:#fcfeff;--ink:#1d3a4d;--muted:#54707f;--faint:#64808f;--primary:#16648c;--primary2:#1f86b8;--accent:#c19a1f;--accent2:#16648c;--border:#bcd7e8;--border2:#d9eaf4;--input-border:#a9cadd;--active:#e0f0f9;--orn-rgb:22,100,140;--shadow:rgba(22,100,140,.14);--btn-shadow:rgba(22,100,140,.28);--overlay:rgba(20,54,74,.42)}
+[data-theme="rose"]{--bg:#f9ecec;--card:rgba(255,251,251,.95);--card-solid:#fffbfb;--ink:#472b31;--muted:#846066;--faint:#947078;--primary:#9c3d54;--primary2:#bd5570;--accent:#b8860b;--accent2:#9c3d54;--border:#ecc9cf;--border2:#f6e0e3;--input-border:#e2b3bc;--active:#f9e4e8;--orn-rgb:156,61,84;--shadow:rgba(156,61,84,.14);--btn-shadow:rgba(156,61,84,.28);--overlay:rgba(71,36,45,.42)}
+[data-theme="lavender"]{--bg:#efeaf8;--card:rgba(253,252,255,.95);--card-solid:#fdfcff;--ink:#342b4d;--muted:#6a5f8a;--faint:#7a6f9a;--primary:#5b4396;--primary2:#7a5fc0;--accent:#b8860b;--accent2:#5b4396;--border:#d5c9ec;--border2:#e7dff6;--input-border:#c4b2e2;--active:#e9e1f9;--orn-rgb:91,67,150;--shadow:rgba(91,67,150,.15);--btn-shadow:rgba(91,67,150,.28);--overlay:rgba(46,36,74,.45)}
+[data-theme="night"]{--bg:#12211f;--card:rgba(24,44,40,.96);--card-solid:#18302b;--ink:#f0e9d6;--muted:#c3b58f;--faint:#a99a76;--primary:#d9b45b;--primary2:#b8860b;--accent:#d9b45b;--accent2:#e8c97a;--border:#36544c;--border2:#2b4740;--input-border:#41635a;--active:#1f443b;--orn-rgb:217,180,91;--shadow:rgba(0,0,0,.35);--btn-shadow:rgba(0,0,0,.4);--overlay:rgba(4,12,10,.62)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:#23403a;min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 18px);background-color:#f8f2e2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23b8860b' stroke-opacity='0.13'%3E%3Cpath d='M36 6 L45 27 L66 36 L45 45 L36 66 L27 45 L6 36 L27 27 Z'/%3E%3Ccircle cx='36' cy='36' r='9'/%3E%3Cpath d='M0 0 L18 18 M72 0 L54 18 M0 72 L18 54 M72 72 L54 54'/%3E%3C/g%3E%3C/svg%3E")}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 18px);background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='rgb(184,134,11)' stroke-opacity='0.13'%3E%3Cpath d='M36 6 L45 27 L66 36 L45 45 L36 66 L27 45 L6 36 L27 27 Z'/%3E%3Ccircle cx='36' cy='36' r='9'/%3E%3Cpath d='M0 0 L18 18 M72 0 L54 18 M0 72 L18 54 M72 72 L54 54'/%3E%3C/g%3E%3C/svg%3E");transition:background-color .25s,color .25s}
 .wrap{max-width:560px;margin:0 auto}
-.orn{text-align:center;color:#b8860b;font-size:17px;letter-spacing:8px;margin-top:2px}
-h1{margin:2px 0 2px;font-size:36px;color:#0f5c4d;text-align:center}
-.waqf{text-align:center;color:#7a6a3f;font-size:15px;margin-bottom:14px}
-.card{background:rgba(255,253,247,.94);border:1px solid #e2d0a2;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(122,96,40,.13)}
-.loc{font-size:21px;font-weight:700;color:#0f5c4d;text-align:center}
-.date{text-align:center;color:#7a6a3f;margin-top:4px;font-size:14px}
+.orn{text-align:center;color:var(--accent);font-size:17px;letter-spacing:8px;margin-top:2px}
+h1{margin:2px 0 14px;font-size:36px;color:var(--primary);text-align:center;padding:0 52px}
+#settingsBtn{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:14px;width:46px;height:46px;margin:0;padding:10px;border-radius:50%;background:var(--card-solid);color:var(--primary);border:1px solid var(--border);box-shadow:0 6px 16px var(--shadow);z-index:40;display:flex;align-items:center;justify-content:center}
+#settingsBtn svg{width:26px;height:26px;fill:currentColor}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px var(--shadow)}
+.loc{font-size:21px;font-weight:700;color:var(--primary);text-align:center}
+.date{text-align:center;color:var(--muted);margin-top:4px;font-size:14px}
 .next{text-align:center;margin-top:10px}
-.next .name{font-size:17px;color:#a87908;font-weight:700}
-.next .count{font-size:42px;font-weight:800;color:#0f5c4d;direction:ltr}
+.next .name{font-size:17px;color:var(--accent2);font-weight:700}
+.next .count{font-size:42px;font-weight:800;color:var(--primary);direction:ltr}
 table{width:100%;border-collapse:collapse}
-td{padding:13px 8px;font-size:19px;border-bottom:1px solid #eee0ba}
+td{padding:13px 8px;font-size:19px;border-bottom:1px solid var(--border2)}
 tr:last-child td{border-bottom:none}
-td.t{text-align:left;direction:ltr;font-weight:700;color:#23403a}
-tr.active td{color:#0f5c4d;background:#e9f4ee;font-weight:800}
+td.t{text-align:left;direction:ltr;font-weight:700;color:var(--ink)}
+tr.active td{color:var(--primary);background:var(--active);font-weight:800}
 tr.active td:first-child{border-radius:0 12px 12px 0}
 tr.active td:last-child{border-radius:12px 0 0 12px}
-label{display:block;font-size:14px;color:#7a6a3f;margin:10px 0 5px}
-select,input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddca96;background:#fffdf7;color:#23403a;font-size:16px}
-button{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(160deg,#12705c,#0f5c4d);color:#fffdf7;font-size:17px;font-weight:800;margin-top:12px;cursor:pointer;box-shadow:0 6px 16px rgba(15,92,77,.25)}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 5px}
+select,input[type="search"],input[type="text"]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--input-border);background:var(--card-solid);color:var(--ink);font-size:16px;user-select:text;-webkit-user-select:text}
+button{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(160deg,var(--primary2),var(--primary));color:#fffdf7;font-size:17px;font-weight:800;margin-top:12px;cursor:pointer;box-shadow:0 6px 16px var(--btn-shadow);font-family:inherit}
+[data-theme="night"] button{color:#1d2a24}
 button:disabled{opacity:.65}
-button.ghost{background:#fffdf7;color:#0f5c4d;border:1px solid #cdb877;box-shadow:none}
+button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid var(--input-border);box-shadow:none}
 .row{display:flex;gap:10px}.row>*{flex:1}
-.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee0ba;font-size:16px}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border2);font-size:16px}
 .switch:last-child{border-bottom:none}
-.switch input{width:auto;transform:scale(1.5);accent-color:#0f5c4d}
-.note{font-size:13px;color:#8a7a4d;text-align:center;line-height:1.7}
-.popupOverlay{position:fixed;inset:0;background:rgba(35,64,58,.42);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.switch input{width:auto;transform:scale(1.5);accent-color:var(--primary)}
+.note{font-size:13px;color:var(--faint);text-align:center;line-height:1.7}
+.footer{text-align:center;padding:10px 8px 2px;color:var(--muted);line-height:1.9}
+.footer .orn{margin-bottom:2px}
+.footer .waqf{font-size:16px;font-weight:700;color:var(--primary)}
+.footer .credit{font-size:14px}
+.footer .rights{font-size:13px;color:var(--faint)}
+.sheetOverlay{position:fixed;inset:0;background:var(--overlay);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.sheetOverlay.show{display:flex}
+.sheet{background:var(--bg);border:1px solid var(--border);border-bottom:none;border-radius:26px 26px 0 0;max-width:560px;width:100%;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 20px);box-shadow:0 -14px 44px var(--shadow);animation:rise .25s ease}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.sheetHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.sheetHead h2{margin:0;font-size:23px;color:var(--primary)}
+#settingsClose{width:40px;height:40px;margin:0;padding:0;border-radius:50%;background:var(--card-solid);color:var(--primary);border:1px solid var(--border);box-shadow:none;font-size:19px;line-height:1}
+.sheet h3{margin:18px 0 4px;font-size:17px;color:var(--primary)}
+.sheet h3:first-of-type{margin-top:8px}
+#cityResults{margin-top:8px;border:1px solid var(--border2);border-radius:14px;overflow-y:auto;max-height:240px;background:var(--card-solid)}
+#cityResults button{margin:0;padding:12px 14px;border-radius:0;background:none;color:var(--ink);box-shadow:none;font-size:16px;font-weight:600;text-align:right;border-bottom:1px solid var(--border2)}
+#cityResults button:last-child{border-bottom:none}
+#cityResults button.sel{background:var(--active);color:var(--primary);font-weight:800}
+#cityResults .none{padding:14px;text-align:center;color:var(--muted);font-size:15px;line-height:1.8}
+#searchCount{font-size:13px;color:var(--faint);margin-top:6px;text-align:center}
+.themes{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.themeBtn{width:auto;flex:1 1 27%;margin:0;padding:10px 6px;background:var(--card-solid);color:var(--ink);border:2px solid var(--border);box-shadow:none;font-size:14px;font-weight:700;border-radius:14px}
+.themeBtn .dot{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 6px;border:1px solid rgba(0,0,0,.12)}
+.themeBtn.sel{border-color:var(--accent);color:var(--primary)}
+.popupOverlay{position:fixed;inset:0;background:var(--overlay);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:80}
 .popupOverlay.show{display:flex}
-.popup{background:#fffdf7;border:1px solid #d9c27e;border-radius:24px;max-width:380px;width:100%;padding:24px 22px 18px;text-align:center;box-shadow:0 18px 44px rgba(70,54,16,.28);animation:pop .22s ease}
+.popup{background:var(--card-solid);border:1px solid var(--input-border);border-radius:24px;max-width:380px;width:100%;padding:24px 22px 18px;text-align:center;box-shadow:0 18px 44px var(--shadow);animation:pop .22s ease}
 @keyframes pop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
-.popup .pOrn{color:#b8860b;font-size:20px;letter-spacing:6px}
-.popup h2{margin:6px 0 8px;font-size:21px;color:#0f5c4d}
-.popup p{margin:0 0 6px;font-size:16px;line-height:1.8;color:#41544e}
+.popup .pOrn{color:var(--accent);font-size:20px;letter-spacing:6px}
+.popup h2{margin:6px 0 8px;font-size:21px;color:var(--primary)}
+.popup p{margin:0 0 6px;font-size:16px;line-height:1.8;color:var(--ink)}
 </style>
 </head>
 <body>
+<button id="settingsBtn" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
 <div class="wrap">
 <div class="orn">✦ ❁ ✦</div>
 <h1>المؤذن اسعد</h1>
-<div class="waqf">وقفٌ للمؤذن اسعد السر رحمه الله</div>
 
 <div class="card">
 <div class="loc" id="locName">الخرطوم، السودان</div>
@@ -57,14 +93,32 @@ button.ghost{background:#fffdf7;color:#0f5c4d;border:1px solid #cdb877;box-shado
 
 <div class="card"><table id="times"></table></div>
 
-<div class="card">
+<div class="card" id="toggles"></div>
+
+<div class="footer">
+<div class="orn">✦ ❁ ✦</div>
+<div class="waqf">وقفٌ لروح المؤذن اسعد السر رحمه الله</div>
+<div class="credit">تم تصميم التطبيق من قبل مؤسسة المثنى للإبداع الرقمي</div>
+<div class="rights">© <span id="year"></span> مؤسسة المثنى للإبداع الرقمي — جميع الحقوق محفوظة</div>
+</div>
+</div>
+
+<div class="sheetOverlay" id="settingsOverlay">
+<div class="sheet" role="dialog" aria-modal="true" aria-label="الإعدادات">
+<div class="sheetHead"><h2>الإعدادات</h2><button id="settingsClose" aria-label="إغلاق">✕</button></div>
+
+<h3>المدينة والموقع</h3>
 <button id="gpsBtn">📍 موقعي الحالي</button>
-<label>ابحث عن مدينة</label>
-<input id="search" placeholder="اكتب اسم المدينة أو البلد">
-<label>المدينة</label>
+<label for="search">ابحث عن مدينة أو بلد</label>
+<input id="search" type="search" placeholder="اكتب اسم المدينة أو البلد" autocomplete="off">
+<div id="searchCount"></div>
+<div id="cityResults"></div>
+<label for="citySel">المدينة</label>
 <select id="citySel" size="1"></select>
+
+<h3>طريقة الحساب</h3>
 <div class="row">
-<div><label>طريقة الحساب</label><select id="methodSel">
+<div><label for="methodSel">طريقة الحساب</label><select id="methodSel">
 <option value="egypt">الهيئة المصرية (السودان)</option>
 <option value="mwl">رابطة العالم الإسلامي</option>
 <option value="makkah">أم القرى (مكة)</option>
@@ -74,19 +128,21 @@ button.ghost{background:#fffdf7;color:#0f5c4d;border:1px solid #cdb877;box-shado
 <option value="qatar">قطر</option>
 <option value="kuwait">الكويت</option>
 </select></div>
-<div><label>العصر</label><select id="asrSel">
+<div><label for="asrSel">العصر</label><select id="asrSel">
 <option value="1">الجمهور</option>
 <option value="2">الحنفي</option>
 </select></div>
 </div>
-</div>
 
-<div class="card" id="toggles"></div>
+<h3>المظهر</h3>
+<label>الثيم</label>
+<div class="themes" id="themes"></div>
+<div class="switch"><span>🌙 الوضع الليلي</span><input type="checkbox" id="nightToggle"></div>
 
-<div class="card">
-<button id="testBtn" class="ghost">▶ سماع الأذان</button>
+<h3>الأذان</h3>
+<button id="testBtn" class="ghost">▶ استمع للأذان</button>
 <button id="stopBtn" class="ghost" style="display:none">⏹ إيقاف</button>
-<div class="note">الأذان بصوت المؤذن اسعد السر رحمه الله في كل الأوقات.<br>الأوقات تُحسب فلكيًا من إحداثيات مدينتك، وقد تختلف دقيقة عن تقويم مسجدك المحلي.</div>
+<div class="note" style="margin-top:10px">الأذان بصوت المؤذن اسعد السر رحمه الله في كل الأوقات.<br>الأوقات تُحسب فلكيًا من إحداثيات مدينتك، وقد تختلف دقيقة عن تقويم مسجدك المحلي.</div>
 </div>
 </div>
 
@@ -117,7 +173,6 @@ function prayerTimes(date,lat,lng,tzOffset,method,asrFactor){
   function asrTime(f,t){const decl=sunPos(jd+t).decl,angle=-Math.atan(1/(f+Math.tan(Math.abs(lat-decl)*D)))/D;return angleTime(angle,t,1)}
   let fajr=angleTime(m.fajr,5/24,-1),sunrise=angleTime(0.833,6/24,-1),dhuhr=midDay(12/24),asr=asrTime(asrFactor,13/24),maghrib=angleTime(0.833,18/24,1);
   let isha=m.ishaMin?maghrib+m.ishaMin/60:angleTime(m.isha,18/24,1);
-  // high-latitude fallback: angle-based portion of night
   if(isNaN(fajr)||isNaN(isha)||isNaN(sunrise)||isNaN(maghrib)){
     const night=24-(fixHour(maghrib)-fixHour(sunrise));
     if(isNaN(fajr))fajr=sunrise-(m.fajr/60)*night;
@@ -128,7 +183,6 @@ function prayerTimes(date,lat,lng,tzOffset,method,asrFactor){
   for(const k in out)out[k]=fixHour(out[k]+adj);
   return out;
 }
-/* timezone offset (hours) of an IANA zone on a date */
 function tzOffsetHours(tz,date){
   try{
     const s=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(date);
@@ -137,39 +191,122 @@ function tzOffsetHours(tz,date){
     return (asUTC-date.getTime())/3600000;
   }catch(e){return -date.getTimezoneOffset()/60}
 }
-/* current wall-clock date/time parts in a zone */
 function nowInZone(tz){
   const s=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
   const p=s.match(/(\d+)\/(\d+)\/(\d+), (\d+):(\d+):(\d+)/);
   return{y:+p[3],mo:+p[1],d:+p[2],h:+p[4]%24,mi:+p[5],se:+p[6]};
 }
 
-const CITIES=[
-['الخرطوم','السودان',15.5007,32.5599,'Africa/Khartoum'],['أم درمان','السودان',15.6445,32.4779,'Africa/Khartoum'],['بحري','السودان',15.6031,32.5345,'Africa/Khartoum'],['بورتسودان','السودان',19.6158,37.2164,'Africa/Khartoum'],['كسلا','السودان',15.4551,36.4033,'Africa/Khartoum'],['القضارف','السودان',14.0349,35.3836,'Africa/Khartoum'],['ود مدني','السودان',14.4012,33.5199,'Africa/Khartoum'],['الأبيض','السودان',13.1844,30.2167,'Africa/Khartoum'],['نيالا','السودان',12.0500,24.8833,'Africa/Khartoum'],['الفاشر','السودان',13.6233,25.3494,'Africa/Khartoum'],['عطبرة','السودان',17.7022,33.9881,'Africa/Khartoum'],['دنقلا','السودان',19.1667,30.4833,'Africa/Khartoum'],['كوستي','السودان',13.1667,32.6667,'Africa/Khartoum'],['ربك','السودان',13.1833,32.7333,'Africa/Khartoum'],['سنار','السودان',13.5500,33.6000,'Africa/Khartoum'],['شندي','السودان',16.7000,33.4333,'Africa/Khartoum'],['حلفا الجديدة','السودان',15.3167,35.6167,'Africa/Khartoum'],['الدمازين','السودان',11.7667,34.3500,'Africa/Khartoum'],['زالنجي','السودان',12.9000,23.4833,'Africa/Khartoum'],['الجنينة','السودان',13.4500,22.4333,'Africa/Khartoum'],['كادقلي','السودان',11.0167,29.7167,'Africa/Khartoum'],['الدويم','السودان',14.0000,32.3167,'Africa/Khartoum'],['المناقل','السودان',14.2500,32.9833,'Africa/Khartoum'],['رفاعة','السودان',14.7500,33.3833,'Africa/Khartoum'],['الحصاحيصا','السودان',14.7500,33.1667,'Africa/Khartoum'],['بربر','السودان',18.0167,33.9833,'Africa/Khartoum'],['وادي حلفا','السودان',21.8000,31.3500,'Africa/Khartoum'],['سواكن','السودان',19.1167,37.3333,'Africa/Khartoum'],['طوكر','السودان',18.4333,37.7333,'Africa/Khartoum'],['النهود','السودان',12.6833,28.4167,'Africa/Khartoum'],
-['الرياض','السعودية',24.7136,46.6753,'Asia/Riyadh'],['مكة المكرمة','السعودية',21.4225,39.8262,'Asia/Riyadh'],['المدينة المنورة','السعودية',24.4672,39.6111,'Asia/Riyadh'],['جدة','السعودية',21.4858,39.1925,'Asia/Riyadh'],['الدمام','السعودية',26.4207,50.0888,'Asia/Riyadh'],['القاهرة','مصر',30.0444,31.2357,'Africa/Cairo'],['الإسكندرية','مصر',31.2001,29.9187,'Africa/Cairo'],['دبي','الإمارات',25.2048,55.2708,'Asia/Dubai'],['أبوظبي','الإمارات',24.4539,54.3773,'Asia/Dubai'],['الدوحة','قطر',25.2854,51.5310,'Asia/Qatar'],['الكويت','الكويت',29.3759,47.9774,'Asia/Kuwait'],['مسقط','عمان',23.5880,58.3829,'Asia/Muscat'],['المنامة','البحرين',26.2285,50.5860,'Asia/Bahrain'],['عمّان','الأردن',31.9454,35.9284,'Asia/Amman'],['بيروت','لبنان',33.8938,35.5018,'Asia/Beirut'],['دمشق','سوريا',33.5138,36.2765,'Asia/Damascus'],['بغداد','العراق',33.3152,44.3661,'Asia/Baghdad'],['صنعاء','اليمن',15.3694,44.1910,'Asia/Aden'],['طرابلس','ليبيا',32.8966,13.1938,'Africa/Tripoli'],['تونس','تونس',36.8065,10.1815,'Africa/Tunis'],['الجزائر','الجزائر',36.7372,3.0865,'Africa/Algiers'],['الرباط','المغرب',33.9716,-6.8498,'Africa/Casablanca'],['نواكشوط','موريتانيا',18.0858,-15.9785,'Africa/Nouakchott'],['أديس أبابا','إثيوبيا',8.9806,38.7578,'Africa/Addis_Ababa'],['أسمرا','إريتريا',15.3229,38.9251,'Africa/Asmara'],['انجمينا','تشاد',12.1348,15.0557,'Africa/Ndjamena'],['جوبا','جنوب السودان',4.8594,31.5713,'Africa/Juba'],['نيروبي','كينيا',-1.2921,36.8219,'Africa/Nairobi'],['إسطنبول','تركيا',41.0082,28.9784,'Europe/Istanbul'],['لندن','بريطانيا',51.5074,-0.1278,'Europe/London'],['باريس','فرنسا',48.8566,2.3522,'Europe/Paris'],['برلين','ألمانيا',52.5200,13.4050,'Europe/Berlin'],['نيويورك','أمريكا',40.7128,-74.0060,'America/New_York'],['تورونتو','كندا',43.6532,-79.3832,'America/Toronto'],['كوالالمبور','ماليزيا',3.1390,101.6869,'Asia/Kuala_Lumpur'],['جاكرتا','إندونيسيا',-6.2088,106.8456,'Asia/Jakarta'],['سيدني','أستراليا',-33.8688,151.2093,'Australia/Sydney']
-];
+/* [المدينة, البلد, خط العرض, خط الطول, المنطقة الزمنية, أسماء بديلة للبحث] */
+const CITIES=[["الخرطوم","السودان",15.5007,32.5599,"Africa/Khartoum","khartoum"],["أم درمان","السودان",15.6445,32.4779,"Africa/Khartoum","omdurman"],["بحري","السودان",15.6031,32.5345,"Africa/Khartoum","bahri khartoum north"],["شرق النيل","السودان",15.65,32.62,"Africa/Khartoum",""],["أمبدة","السودان",15.65,32.4,"Africa/Khartoum",""],["كرري","السودان",15.75,32.48,"Africa/Khartoum",""],["جبل أولياء","السودان",15.24,32.5,"Africa/Khartoum",""],["بورتسودان","السودان",19.6158,37.2164,"Africa/Khartoum","port sudan"],["سواكن","السودان",19.1167,37.3333,"Africa/Khartoum","suakin"],["طوكر","السودان",18.4333,37.7333,"Africa/Khartoum",""],["سنكات","السودان",18.83,37.03,"Africa/Khartoum",""],["هيا","السودان",18.32,36.37,"Africa/Khartoum",""],["درديب","السودان",17.52,36.12,"Africa/Khartoum",""],["جبيت","السودان",17.08,36.85,"Africa/Khartoum",""],["حلايب","السودان",22.22,36.65,"Africa/Khartoum","halayib"],["شلاتين","السودان",23.13,35.58,"Africa/Khartoum","shalateen"],["كسلا","السودان",15.4551,36.4033,"Africa/Khartoum","kassala"],["حلفا الجديدة","السودان",15.3167,35.6167,"Africa/Khartoum",""],["خشم القربة","السودان",14.97,35.9,"Africa/Khartoum",""],["أروما","السودان",15.8,36.15,"Africa/Khartoum",""],["ود الحليو","السودان",14.55,36.05,"Africa/Khartoum",""],["همشكوريب","السودان",17.1,36.68,"Africa/Khartoum",""],["تلكوك","السودان",17.97,37.22,"Africa/Khartoum",""],["القضارف","السودان",14.0349,35.3836,"Africa/Khartoum","gedaref"],["الفاو","السودان",14.28,33.98,"Africa/Khartoum",""],["الشواك","السودان",14.37,35.88,"Africa/Khartoum",""],["دوكة","السودان",14.15,35.9,"Africa/Khartoum",""],["القلابات","السودان",12.97,36.15,"Africa/Khartoum",""],["الحواتة","السودان",14.42,34.68,"Africa/Khartoum",""],["ود مدني","السودان",14.4012,33.5199,"Africa/Khartoum","wad madani"],["الحصاحيصا","السودان",14.75,33.1667,"Africa/Khartoum",""],["رفاعة","السودان",14.75,33.3833,"Africa/Khartoum","rufaa"],["المناقل","السودان",14.25,32.9833,"Africa/Khartoum",""],["الكاملين","السودان",15.07,32.9,"Africa/Khartoum",""],["تمبول","السودان",14.92,33.43,"Africa/Khartoum",""],["أم القرى","السودان",14.13,33.83,"Africa/Khartoum",""],["الباقير","السودان",15.25,32.75,"Africa/Khartoum",""],["المسيد","السودان",15.07,32.87,"Africa/Khartoum",""],["سنار","السودان",13.55,33.6,"Africa/Khartoum","sennar"],["سنجة","السودان",13.15,33.93,"Africa/Khartoum",""],["السوكي","السودان",13.28,33.9,"Africa/Khartoum",""],["الدندر","السودان",13.57,34.32,"Africa/Khartoum",""],["أبو حجار","السودان",12.72,34.15,"Africa/Khartoum",""],["ود النيل","السودان",12.45,34.18,"Africa/Khartoum",""],["كوستي","السودان",13.1667,32.6667,"Africa/Khartoum","kosti"],["ربك","السودان",13.1833,32.7333,"Africa/Khartoum",""],["الجبلين","السودان",12.6,32.8,"Africa/Khartoum",""],["كنانة","السودان",13.07,32.92,"Africa/Khartoum",""],["تندلتي","السودان",13.02,31.8,"Africa/Khartoum",""],["أم روابة","السودان",12.9,31.37,"Africa/Khartoum",""],["الرهد","السودان",12.72,30.65,"Africa/Khartoum",""],["الدويم","السودان",14.0,32.3167,"Africa/Khartoum",""],["القطينة","السودان",14.5,32.42,"Africa/Khartoum",""],["الأبيض","السودان",13.1844,30.2167,"Africa/Khartoum","el obeid"],["بارا","السودان",13.7,30.37,"Africa/Khartoum",""],["أبو زبد","السودان",12.35,29.25,"Africa/Khartoum",""],["النهود","السودان",12.6833,28.4167,"Africa/Khartoum",""],["الخوي","السودان",12.72,29.08,"Africa/Khartoum",""],["غبيش","السودان",11.9,28.02,"Africa/Khartoum",""],["المجلد","السودان",11.05,27.73,"Africa/Khartoum",""],["بابنوسة","السودان",11.33,27.8,"Africa/Khartoum",""],["الفولة","السودان",11.73,28.42,"Africa/Khartoum",""],["لقاوة","السودان",11.4,29.12,"Africa/Khartoum",""],["كادقلي","السودان",11.0167,29.7167,"Africa/Khartoum","kadugli"],["الدلنج","السودان",12.07,29.65,"Africa/Khartoum",""],["تلودي","السودان",10.63,30.35,"Africa/Khartoum",""],["أبو جبيهة","السودان",12.22,31.22,"Africa/Khartoum",""],["هبيلا","السودان",11.9,29.52,"Africa/Khartoum",""],["كاودا","السودان",11.02,30.75,"Africa/Khartoum",""],["رشاد","السودان",11.87,31.05,"Africa/Khartoum",""],["نيالا","السودان",12.05,24.8833,"Africa/Khartoum","nyala"],["الضعين","السودان",11.47,26.13,"Africa/Khartoum",""],["برام","السودان",11.05,24.9,"Africa/Khartoum",""],["كاس","السودان",12.47,24.42,"Africa/Khartoum",""],["عد الفرسان","السودان",11.17,24.42,"Africa/Khartoum",""],["تلس","السودان",11.1,24.8,"Africa/Khartoum",""],["زالنجي","السودان",12.9,23.4833,"Africa/Khartoum","zalingei"],["مكجر","السودان",12.63,23.05,"Africa/Khartoum",""],["قارسيلا","السودان",12.12,23.22,"Africa/Khartoum",""],["الجنينة","السودان",13.45,22.4333,"Africa/Khartoum","geneina"],["كرينك","السودان",13.38,22.73,"Africa/Khartoum",""],["سربا","السودان",13.65,22.4,"Africa/Khartoum",""],["بيضة","السودان",12.97,22.75,"Africa/Khartoum",""],["الفاشر","السودان",13.6233,25.3494,"Africa/Khartoum","el fasher"],["كتم","السودان",14.2,24.67,"Africa/Khartoum",""],["مليط","السودان",14.13,25.55,"Africa/Khartoum",""],["كبكابية","السودان",13.65,24.08,"Africa/Khartoum",""],["أم كدادة","السودان",13.58,26.72,"Africa/Khartoum",""],["طويلة","السودان",13.55,24.87,"Africa/Khartoum",""],["سرف عمرة","السودان",13.3,23.55,"Africa/Khartoum",""],["شنقل طوباي","السودان",13.18,25.28,"Africa/Khartoum",""],["عطبرة","السودان",17.7022,33.9881,"Africa/Khartoum","atbara"],["بربر","السودان",18.0167,33.9833,"Africa/Khartoum",""],["الدامر","السودان",17.58,33.97,"Africa/Khartoum",""],["شندي","السودان",16.7,33.4333,"Africa/Khartoum","shendi"],["المتمة","السودان",16.8,33.37,"Africa/Khartoum",""],["أبو حمد","السودان",19.53,33.32,"Africa/Khartoum",""],["العبيدية","السودان",18.47,33.95,"Africa/Khartoum",""],["دنقلا","السودان",19.1667,30.4833,"Africa/Khartoum","dongola"],["وادي حلفا","السودان",21.8,31.35,"Africa/Khartoum","wadi halfa"],["كريمة","السودان",18.47,31.85,"Africa/Khartoum",""],["مروي","السودان",18.5,31.82,"Africa/Khartoum",""],["الدبة","السودان",18.07,30.95,"Africa/Khartoum",""],["القولد","السودان",18.48,30.62,"Africa/Khartoum",""],["أرقو","السودان",19.18,30.47,"Africa/Khartoum",""],["البرقيق","السودان",19.37,30.38,"Africa/Khartoum",""],["عبري","السودان",20.7,30.35,"Africa/Khartoum",""],["صواردة","السودان",20.45,30.32,"Africa/Khartoum",""],["دلقو","السودان",20.12,30.57,"Africa/Khartoum",""],["كرمة","السودان",19.65,30.42,"Africa/Khartoum",""],["ناوا","السودان",18.53,30.77,"Africa/Khartoum",""],["الغابة","السودان",18.27,30.93,"Africa/Khartoum",""],["كورتي","السودان",18.1,31.57,"Africa/Khartoum",""],["الدمازين","السودان",11.7667,34.35,"Africa/Khartoum","damazin"],["الروصيرص","السودان",11.85,34.38,"Africa/Khartoum",""],["الكرمك","السودان",10.55,34.28,"Africa/Khartoum",""],["قيسان","السودان",11.32,34.15,"Africa/Khartoum",""],["الرياض","السعودية",24.7136,46.6753,"Asia/Riyadh","riyadh"],["مكة المكرمة","السعودية",21.4225,39.8262,"Asia/Riyadh","makkah mecca"],["المدينة المنورة","السعودية",24.4672,39.6111,"Asia/Riyadh","madinah medina"],["جدة","السعودية",21.4858,39.1925,"Asia/Riyadh","jeddah"],["الدمام","السعودية",26.4207,50.0888,"Asia/Riyadh","dammam"],["الخبر","السعودية",26.2172,50.1971,"Asia/Riyadh","khobar"],["الظهران","السعودية",26.2361,50.0393,"Asia/Riyadh",""],["الجبيل","السعودية",27.0046,49.646,"Asia/Riyadh",""],["الأحساء","السعودية",25.3833,49.5833,"Asia/Riyadh","al ahsa hofuf الهفوف"],["القطيف","السعودية",26.5199,50.0103,"Asia/Riyadh",""],["حفر الباطن","السعودية",28.4328,45.9708,"Asia/Riyadh",""],["الطائف","السعودية",21.2703,40.4158,"Asia/Riyadh","taif"],["أبها","السعودية",18.2164,42.5053,"Asia/Riyadh","abha"],["خميس مشيط","السعودية",18.3,42.7333,"Asia/Riyadh",""],["جازان","السعودية",16.8892,42.5511,"Asia/Riyadh","jazan"],["نجران","السعودية",17.4917,44.1322,"Asia/Riyadh","najran"],["الباحة","السعودية",20.0129,41.4677,"Asia/Riyadh",""],["تبوك","السعودية",28.3838,36.5662,"Asia/Riyadh","tabuk"],["حائل","السعودية",27.5114,41.7208,"Asia/Riyadh","hail"],["بريدة","السعودية",26.326,43.975,"Asia/Riyadh","buraidah"],["عنيزة","السعودية",26.0844,43.9936,"Asia/Riyadh",""],["الرس","السعودية",25.8697,43.4903,"Asia/Riyadh",""],["سكاكا","السعودية",29.9697,40.2064,"Asia/Riyadh",""],["عرعر","السعودية",30.9753,41.0381,"Asia/Riyadh",""],["القريات","السعودية",31.3318,37.3428,"Asia/Riyadh",""],["ينبع","السعودية",24.0895,38.0618,"Asia/Riyadh","yanbu"],["رابغ","السعودية",22.7986,39.0347,"Asia/Riyadh",""],["الليث","السعودية",20.15,40.2667,"Asia/Riyadh",""],["القنفذة","السعودية",19.1264,41.0786,"Asia/Riyadh",""],["بيشة","السعودية",20.0,42.6,"Asia/Riyadh",""],["محايل عسير","السعودية",18.55,42.05,"Asia/Riyadh",""],["صبيا","السعودية",17.15,42.6167,"Asia/Riyadh",""],["شرورة","السعودية",17.4833,47.1167,"Asia/Riyadh",""],["وادي الدواسر","السعودية",20.4667,44.7833,"Asia/Riyadh",""],["الخرج","السعودية",24.1556,47.3342,"Asia/Riyadh",""],["الدوادمي","السعودية",24.5092,44.3922,"Asia/Riyadh",""],["المجمعة","السعودية",25.9039,45.3458,"Asia/Riyadh",""],["شقراء","السعودية",25.25,45.25,"Asia/Riyadh",""],["الزلفي","السعودية",26.3,44.8,"Asia/Riyadh",""],["رفحاء","السعودية",29.6333,43.5,"Asia/Riyadh",""],["طريف","السعودية",31.6833,38.65,"Asia/Riyadh",""],["دومة الجندل","السعودية",29.8167,39.8667,"Asia/Riyadh",""],["ضباء","السعودية",27.35,35.7,"Asia/Riyadh",""],["الوجه","السعودية",26.25,36.4333,"Asia/Riyadh",""],["أملج","السعودية",25.0333,37.2667,"Asia/Riyadh",""],["العلا","السعودية",26.6167,37.9167,"Asia/Riyadh","alula"],["تيماء","السعودية",27.6333,38.55,"Asia/Riyadh",""],["خيبر","السعودية",25.7,39.2833,"Asia/Riyadh",""],["بدر","السعودية",23.7833,38.7833,"Asia/Riyadh",""],["القاهرة","مصر",30.0444,31.2357,"Africa/Cairo","cairo"],["الجيزة","مصر",30.0131,31.2089,"Africa/Cairo","giza"],["الإسكندرية","مصر",31.2001,29.9187,"Africa/Cairo","alexandria"],["بورسعيد","مصر",31.2653,32.3019,"Africa/Cairo",""],["السويس","مصر",29.9668,32.5498,"Africa/Cairo","suez"],["الإسماعيلية","مصر",30.5965,32.2715,"Africa/Cairo",""],["المنصورة","مصر",31.0409,31.3785,"Africa/Cairo",""],["طنطا","مصر",30.7865,31.0004,"Africa/Cairo",""],["الزقازيق","مصر",30.5877,31.502,"Africa/Cairo",""],["بنها","مصر",30.4667,31.1833,"Africa/Cairo",""],["شبين الكوم","مصر",30.5503,31.0106,"Africa/Cairo",""],["دمنهور","مصر",31.0341,30.4682,"Africa/Cairo",""],["كفر الشيخ","مصر",31.1107,30.9388,"Africa/Cairo",""],["الفيوم","مصر",29.3084,30.8428,"Africa/Cairo",""],["بني سويف","مصر",29.0661,31.0994,"Africa/Cairo",""],["المنيا","مصر",28.1099,30.7503,"Africa/Cairo",""],["أسيوط","مصر",27.1783,31.1859,"Africa/Cairo",""],["سوهاج","مصر",26.557,31.6948,"Africa/Cairo",""],["قنا","مصر",26.1642,32.7267,"Africa/Cairo",""],["الأقصر","مصر",25.6872,32.6396,"Africa/Cairo","luxor"],["أسوان","مصر",24.0889,32.8998,"Africa/Cairo","aswan"],["الغردقة","مصر",27.2579,33.8116,"Africa/Cairo","hurghada"],["شرم الشيخ","مصر",27.9158,34.33,"Africa/Cairo","sharm"],["العريش","مصر",31.1325,33.8033,"Africa/Cairo",""],["مطروح","مصر",31.3543,27.2373,"Africa/Cairo",""],["دمياط","مصر",31.4175,31.8144,"Africa/Cairo",""],["المحلة الكبرى","مصر",30.9706,31.1669,"Africa/Cairo",""],["دبي","الإمارات",25.2048,55.2708,"Asia/Dubai","dubai"],["أبوظبي","الإمارات",24.4539,54.3773,"Asia/Dubai","abu dhabi"],["الشارقة","الإمارات",25.3463,55.4209,"Asia/Dubai","sharjah"],["عجمان","الإمارات",25.4052,55.5136,"Asia/Dubai","ajman"],["رأس الخيمة","الإمارات",25.8007,55.9762,"Asia/Dubai",""],["الفجيرة","الإمارات",25.1288,56.3265,"Asia/Dubai",""],["أم القيوين","الإمارات",25.5647,55.5552,"Asia/Dubai",""],["العين","الإمارات",24.2075,55.7447,"Asia/Dubai","al ain"],["الدوحة","قطر",25.2854,51.531,"Asia/Qatar","doha"],["الريان","قطر",25.2919,51.4244,"Asia/Qatar",""],["الوكرة","قطر",25.1659,51.5975,"Asia/Qatar",""],["الخور","قطر",25.6804,51.4969,"Asia/Qatar",""],["دخان","قطر",25.42,50.7833,"Asia/Qatar",""],["الشمال","قطر",26.1167,51.2167,"Asia/Qatar",""],["مسيعيد","قطر",24.9833,51.55,"Asia/Qatar",""],["الكويت","الكويت",29.3759,47.9774,"Asia/Kuwait","kuwait"],["حولي","الكويت",29.3333,48.0333,"Asia/Kuwait",""],["الفروانية","الكويت",29.2775,47.9589,"Asia/Kuwait",""],["الجهراء","الكويت",29.3375,47.6581,"Asia/Kuwait",""],["الأحمدي","الكويت",29.0769,48.0839,"Asia/Kuwait",""],["مسقط","عمان",23.588,58.3829,"Asia/Muscat","muscat"],["صلالة","عمان",17.0151,54.0924,"Asia/Muscat","salalah"],["صحار","عمان",24.3461,56.7075,"Asia/Muscat",""],["نزوى","عمان",22.9333,57.5333,"Asia/Muscat",""],["عبري","عمان",23.225,56.5158,"Asia/Muscat",""],["صور","عمان",22.5667,59.5289,"Asia/Muscat",""],["الرستاق","عمان",23.4,57.4167,"Asia/Muscat",""],["بركاء","عمان",23.7,57.8833,"Asia/Muscat",""],["السيب","عمان",23.6833,58.1833,"Asia/Muscat",""],["خصب","عمان",26.2,56.25,"Asia/Muscat",""],["الدقم","عمان",19.6667,57.7,"Asia/Muscat",""],["المنامة","البحرين",26.2285,50.586,"Asia/Bahrain","manama"],["المحرق","البحرين",26.2572,50.6119,"Asia/Bahrain",""],["الرفاع","البحرين",26.1299,50.555,"Asia/Bahrain",""],["مدينة عيسى","البحرين",26.1736,50.5514,"Asia/Bahrain",""],["عمّان","الأردن",31.9454,35.9284,"Asia/Amman","amman"],["الزرقاء","الأردن",32.0728,36.088,"Asia/Amman",""],["إربد","الأردن",32.5556,35.85,"Asia/Amman","irbid"],["العقبة","الأردن",29.5267,35.0078,"Asia/Amman","aqaba"],["السلط","الأردن",32.0392,35.7272,"Asia/Amman",""],["مادبا","الأردن",31.7167,35.7936,"Asia/Amman",""],["الكرك","الأردن",31.1853,35.7047,"Asia/Amman",""],["معان","الأردن",30.1926,35.7341,"Asia/Amman",""],["المفرق","الأردن",32.3429,36.208,"Asia/Amman",""],["جرش","الأردن",32.2808,35.8992,"Asia/Amman",""],["عجلون","الأردن",32.3326,35.7517,"Asia/Amman",""],["الطفيلة","الأردن",30.8375,35.6044,"Asia/Amman",""],["القدس","فلسطين",31.7683,35.2137,"Asia/Hebron","jerusalem"],["غزة","فلسطين",31.5017,34.4668,"Asia/Hebron","gaza"],["رام الله","فلسطين",31.9038,35.2034,"Asia/Hebron","ramallah"],["نابلس","فلسطين",32.2211,35.2544,"Asia/Hebron","nablus"],["الخليل","فلسطين",31.5326,35.0998,"Asia/Hebron","hebron"],["جنين","فلسطين",32.461,35.3,"Asia/Hebron","jenin"],["طولكرم","فلسطين",32.3136,35.0286,"Asia/Hebron",""],["قلقيلية","فلسطين",32.1897,34.9706,"Asia/Hebron",""],["بيت لحم","فلسطين",31.7054,35.2024,"Asia/Hebron","bethlehem"],["أريحا","فلسطين",31.8611,35.4619,"Asia/Hebron","jericho"],["رفح","فلسطين",31.287,34.2595,"Asia/Hebron","rafah"],["خان يونس","فلسطين",31.3462,34.3063,"Asia/Hebron",""],["دير البلح","فلسطين",31.417,34.35,"Asia/Hebron",""],["بيروت","لبنان",33.8938,35.5018,"Asia/Beirut","beirut"],["طرابلس","لبنان",34.4367,35.8497,"Asia/Beirut","tripoli lebanon"],["صيدا","لبنان",33.5575,35.3729,"Asia/Beirut","sidon"],["صور","لبنان",33.2705,35.2038,"Asia/Beirut","tyre"],["بعلبك","لبنان",34.0058,36.2181,"Asia/Beirut",""],["زحلة","لبنان",33.8463,35.902,"Asia/Beirut",""],["جبيل","لبنان",34.123,35.6519,"Asia/Beirut",""],["النبطية","لبنان",33.3772,35.4836,"Asia/Beirut",""],["دمشق","سوريا",33.5138,36.2765,"Asia/Damascus","damascus"],["حلب","سوريا",36.2021,37.1343,"Asia/Damascus","aleppo"],["حمص","سوريا",34.7324,36.7137,"Asia/Damascus","homs"],["حماة","سوريا",35.1318,36.7578,"Asia/Damascus","hama"],["اللاذقية","سوريا",35.5317,35.7901,"Asia/Damascus","latakia"],["طرطوس","سوريا",34.889,35.8866,"Asia/Damascus",""],["إدلب","سوريا",35.9306,36.6339,"Asia/Damascus","idlib"],["درعا","سوريا",32.6189,36.1021,"Asia/Damascus","daraa"],["السويداء","سوريا",32.7089,36.5695,"Asia/Damascus",""],["دير الزور","سوريا",35.3359,40.1408,"Asia/Damascus",""],["الرقة","سوريا",35.9528,39.0088,"Asia/Damascus","raqqa"],["الحسكة","سوريا",36.5025,40.7477,"Asia/Damascus",""],["القامشلي","سوريا",37.0522,41.2208,"Asia/Damascus",""],["منبج","سوريا",36.5264,37.9544,"Asia/Damascus",""],["الباب","سوريا",36.3703,37.516,"Asia/Damascus",""],["أعزاز","سوريا",36.5858,37.0458,"Asia/Damascus",""],["بغداد","العراق",33.3152,44.3661,"Asia/Baghdad","baghdad"],["البصرة","العراق",30.5085,47.7804,"Asia/Baghdad","basra"],["الموصل","العراق",36.3566,43.164,"Asia/Baghdad","mosul"],["أربيل","العراق",36.1911,44.0094,"Asia/Baghdad","erbil"],["السليمانية","العراق",35.5611,45.4347,"Asia/Baghdad",""],["كركوك","العراق",35.4681,44.3922,"Asia/Baghdad","kirkuk"],["النجف","العراق",32.0,44.3333,"Asia/Baghdad","najaf"],["كربلاء","العراق",32.6167,44.0333,"Asia/Baghdad","karbala"],["الحلة","العراق",32.4833,44.4333,"Asia/Baghdad",""],["الناصرية","العراق",31.05,46.2667,"Asia/Baghdad",""],["العمارة","العراق",31.8333,47.15,"Asia/Baghdad",""],["الديوانية","العراق",31.9833,44.9333,"Asia/Baghdad",""],["السماوة","العراق",31.3167,45.2833,"Asia/Baghdad",""],["الكوت","العراق",32.5,45.8333,"Asia/Baghdad",""],["الرمادي","العراق",33.4167,43.3,"Asia/Baghdad",""],["الفلوجة","العراق",33.35,43.7833,"Asia/Baghdad","fallujah"],["تكريت","العراق",34.6,43.6833,"Asia/Baghdad",""],["سامراء","العراق",34.2,43.8833,"Asia/Baghdad",""],["دهوك","العراق",36.8667,42.9833,"Asia/Baghdad",""],["زاخو","العراق",37.15,42.6833,"Asia/Baghdad",""],["صنعاء","اليمن",15.3694,44.191,"Asia/Aden","sanaa"],["عدن","اليمن",12.7855,45.0187,"Asia/Aden","aden"],["تعز","اليمن",13.5789,44.0209,"Asia/Aden","taiz"],["الحديدة","اليمن",14.7978,42.9545,"Asia/Aden","hodeidah"],["إب","اليمن",13.9667,44.1833,"Asia/Aden",""],["ذمار","اليمن",14.5425,44.405,"Asia/Aden",""],["المكلا","اليمن",14.5425,49.1242,"Asia/Aden",""],["سيئون","اليمن",15.9667,48.7833,"Asia/Aden",""],["عمران","اليمن",15.6592,43.9439,"Asia/Aden",""],["حجة","اليمن",15.69,43.605,"Asia/Aden",""],["صعدة","اليمن",16.94,43.7639,"Asia/Aden",""],["البيضاء","اليمن",13.975,45.5714,"Asia/Aden",""],["مأرب","اليمن",15.45,45.3333,"Asia/Aden","marib"],["عتق","اليمن",14.5333,46.8333,"Asia/Aden",""],["زنجبار","اليمن",13.1333,45.3833,"Asia/Aden",""],["لحج","اليمن",13.05,44.8833,"Asia/Aden",""],["الضالع","اليمن",13.7,44.7333,"Asia/Aden",""],["طرابلس","ليبيا",32.8966,13.1938,"Africa/Tripoli","tripoli libya"],["بنغازي","ليبيا",32.1167,20.0667,"Africa/Tripoli","benghazi"],["مصراتة","ليبيا",32.3754,15.0925,"Africa/Tripoli","misrata"],["الزاوية","ليبيا",32.752,12.7278,"Africa/Tripoli",""],["سبها","ليبيا",27.0377,14.4283,"Africa/Tripoli",""],["البيضاء","ليبيا",32.7627,21.7551,"Africa/Tripoli",""],["طبرق","ليبيا",32.0836,23.9764,"Africa/Tripoli","tobruk"],["درنة","ليبيا",32.7675,22.6367,"Africa/Tripoli",""],["الخمس","ليبيا",32.6486,14.2616,"Africa/Tripoli",""],["زليتن","ليبيا",32.467,14.569,"Africa/Tripoli",""],["أجدابيا","ليبيا",30.7551,20.2263,"Africa/Tripoli",""],["سرت","ليبيا",31.2089,16.5887,"Africa/Tripoli","sirte"],["غريان","ليبيا",32.1722,13.0167,"Africa/Tripoli",""],["تونس","تونس",36.8065,10.1815,"Africa/Tunis","tunis"],["صفاقس","تونس",34.7406,10.7603,"Africa/Tunis",""],["سوسة","تونس",35.8256,10.6369,"Africa/Tunis",""],["قابس","تونس",33.8815,10.0982,"Africa/Tunis",""],["بنزرت","تونس",37.2744,9.8739,"Africa/Tunis",""],["القيروان","تونس",35.6781,10.0963,"Africa/Tunis",""],["قفصة","تونس",34.425,8.7842,"Africa/Tunis",""],["المنستير","تونس",35.7643,10.8113,"Africa/Tunis",""],["نابل","تونس",36.4561,10.7376,"Africa/Tunis",""],["الجزائر","الجزائر",36.7372,3.0865,"Africa/Algiers","algiers"],["وهران","الجزائر",35.6969,-0.6331,"Africa/Algiers","oran"],["قسنطينة","الجزائر",36.365,6.6147,"Africa/Algiers",""],["عنابة","الجزائر",36.9,7.7667,"Africa/Algiers",""],["البليدة","الجزائر",36.47,2.83,"Africa/Algiers",""],["سطيف","الجزائر",36.19,5.41,"Africa/Algiers",""],["تلمسان","الجزائر",34.88,-1.32,"Africa/Algiers",""],["ورقلة","الجزائر",31.95,5.33,"Africa/Algiers",""],["بجاية","الجزائر",36.75,5.0833,"Africa/Algiers",""],["مستغانم","الجزائر",35.9333,0.0833,"Africa/Algiers",""],["الجلفة","الجزائر",34.6667,3.25,"Africa/Algiers",""],["بشار","الجزائر",31.6167,-2.2167,"Africa/Algiers",""],["تمنراست","الجزائر",22.785,5.5228,"Africa/Algiers",""],["غرداية","الجزائر",32.4833,3.6667,"Africa/Algiers",""],["الأغواط","الجزائر",33.8,2.8833,"Africa/Algiers",""],["الرباط","المغرب",33.9716,-6.8498,"Africa/Casablanca","rabat"],["الدار البيضاء","المغرب",33.5731,-7.5898,"Africa/Casablanca","casablanca"],["مراكش","المغرب",31.6295,-7.9811,"Africa/Casablanca","marrakech"],["فاس","المغرب",34.0181,-5.0078,"Africa/Casablanca","fes"],["طنجة","المغرب",35.7595,-5.834,"Africa/Casablanca","tangier"],["أكادير","المغرب",30.4278,-9.5981,"Africa/Casablanca","agadir"],["مكناس","المغرب",33.8935,-5.5547,"Africa/Casablanca",""],["وجدة","المغرب",34.6814,-1.9086,"Africa/Casablanca",""],["القنيطرة","المغرب",34.261,-6.5802,"Africa/Casablanca",""],["تطوان","المغرب",35.5785,-5.3684,"Africa/Casablanca",""],["العيون","المغرب",27.1253,-13.1625,"Africa/Casablanca",""],["الداخلة","المغرب",23.6848,-15.9579,"Africa/Casablanca",""],["الحسيمة","المغرب",35.2517,-3.9372,"Africa/Casablanca",""],["بني ملال","المغرب",32.3373,-6.3498,"Africa/Casablanca",""],["خريبكة","المغرب",32.8811,-6.9063,"Africa/Casablanca",""],["نواكشوط","موريتانيا",18.0858,-15.9785,"Africa/Nouakchott","nouakchott"],["نواذيبو","موريتانيا",20.9333,-17.0333,"Africa/Nouakchott",""],["روصو","موريتانيا",16.5167,-15.8,"Africa/Nouakchott",""],["كيفه","موريتانيا",16.6167,-11.4,"Africa/Nouakchott",""],["أطار","موريتانيا",20.5167,-13.05,"Africa/Nouakchott",""],["النعمة","موريتانيا",16.6167,-7.25,"Africa/Nouakchott",""],["مقديشو","الصومال",2.0469,45.3182,"Africa/Mogadishu","mogadishu"],["هرجيسا","الصومال",9.5624,44.077,"Africa/Mogadishu","hargeisa"],["بوصاصو","الصومال",11.2842,49.1816,"Africa/Mogadishu",""],["غاروي","الصومال",8.4064,48.4845,"Africa/Mogadishu",""],["كيسمايو","الصومال",-0.3582,42.5454,"Africa/Mogadishu",""],["بيدوا","الصومال",3.1167,43.65,"Africa/Mogadishu",""],["جيبوتي","جيبوتي",11.5721,43.1456,"Africa/Djibouti","djibouti"],["أديس أبابا","إثيوبيا",8.9806,38.7578,"Africa/Addis_Ababa","addis ababa"],["بحر دار","إثيوبيا",11.5742,37.3614,"Africa/Addis_Ababa",""],["غوندر","إثيوبيا",12.6,37.4667,"Africa/Addis_Ababa",""],["مكلي","إثيوبيا",13.4967,39.4767,"Africa/Addis_Ababa",""],["دير داوا","إثيوبيا",9.6,41.8667,"Africa/Addis_Ababa",""],["هرر","إثيوبيا",9.3139,42.1181,"Africa/Addis_Ababa",""],["جيما","إثيوبيا",7.6667,36.8333,"Africa/Addis_Ababa",""],["أواسا","إثيوبيا",7.05,38.4833,"Africa/Addis_Ababa",""],["أسمرا","إريتريا",15.3229,38.9251,"Africa/Asmara","asmara"],["مصوع","إريتريا",15.6089,39.45,"Africa/Asmara",""],["كرن","إريتريا",15.7778,38.4553,"Africa/Asmara",""],["انجمينا","تشاد",12.1348,15.0557,"Africa/Ndjamena","ndjamena"],["أبشي","تشاد",13.8292,20.8324,"Africa/Ndjamena",""],["مندو","تشاد",8.5667,16.0833,"Africa/Ndjamena",""],["سار","تشاد",9.15,18.3833,"Africa/Ndjamena",""],["جوبا","جنوب السودان",4.8594,31.5713,"Africa/Juba","juba"],["واو","جنوب السودان",7.7,27.9833,"Africa/Juba",""],["ملكال","جنوب السودان",9.5333,31.65,"Africa/Juba",""],["بور","جنوب السودان",6.2167,31.55,"Africa/Juba",""],["نيروبي","كينيا",-1.2921,36.8219,"Africa/Nairobi","nairobi"],["مومباسا","كينيا",-4.05,39.6667,"Africa/Nairobi","mombasa"],["كيسومو","كينيا",-0.0917,34.768,"Africa/Nairobi",""],["ناكورو","كينيا",-0.3031,36.08,"Africa/Nairobi",""],["إلدوريت","كينيا",0.5143,35.2698,"Africa/Nairobi",""],["كمبالا","أوغندا",0.3476,32.5825,"Africa/Kampala","kampala"],["عنتيبي","أوغندا",0.0512,32.4637,"Africa/Kampala",""],["جينجا","أوغندا",0.4244,33.2042,"Africa/Kampala",""],["دار السلام","تنزانيا",-6.7924,39.2083,"Africa/Dar_es_Salaam","dar es salaam"],["دودوما","تنزانيا",-6.163,35.7516,"Africa/Dar_es_Salaam",""],["أروشا","تنزانيا",-3.3869,36.683,"Africa/Dar_es_Salaam",""],["زنجبار","تنزانيا",-6.1659,39.2026,"Africa/Dar_es_Salaam","zanzibar"],["موانزا","تنزانيا",-2.5164,32.9015,"Africa/Dar_es_Salaam",""],["لاغوس","نيجيريا",6.5244,3.3792,"Africa/Lagos","lagos"],["أبوجا","نيجيريا",9.0765,7.3986,"Africa/Lagos","abuja"],["كانو","نيجيريا",12.0022,8.592,"Africa/Lagos","kano"],["إبادان","نيجيريا",7.3775,3.947,"Africa/Lagos",""],["بورت هاركورت","نيجيريا",5.0159,6.9746,"Africa/Lagos",""],["أكرا","غانا",5.6037,-0.187,"Africa/Accra","accra"],["كوماسي","غانا",6.6885,-1.6244,"Africa/Accra",""],["داكار","السنغال",14.7167,-17.4677,"Africa/Dakar","dakar"],["باماكو","مالي",12.6392,-8.0029,"Africa/Bamako","bamako"],["تمبكتو","مالي",16.7666,-3.0026,"Africa/Bamako",""],["نيامي","النيجر",13.5126,2.1128,"Africa/Niamey","niamey"],["إسطنبول","تركيا",41.0082,28.9784,"Europe/Istanbul","istanbul"],["أنقرة","تركيا",39.9334,32.8597,"Europe/Istanbul","ankara"],["إزمير","تركيا",38.4237,27.1428,"Europe/Istanbul","izmir"],["بورصة","تركيا",40.195,29.0601,"Europe/Istanbul",""],["أنطاليا","تركيا",36.8969,30.7133,"Europe/Istanbul","antalya"],["قونيا","تركيا",37.8746,32.4932,"Europe/Istanbul","konya"],["غازي عنتاب","تركيا",37.0662,37.3833,"Europe/Istanbul",""],["أضنة","تركيا",37.0,35.3213,"Europe/Istanbul",""],["طرابزون","تركيا",41.0027,39.7168,"Europe/Istanbul",""],["ديار بكر","تركيا",37.9144,40.2306,"Europe/Istanbul",""],["أورفا","تركيا",37.1591,38.7969,"Europe/Istanbul",""],["ماردين","تركيا",37.3212,40.7245,"Europe/Istanbul",""],["طهران","إيران",35.6892,51.389,"Asia/Tehran","tehran"],["مشهد","إيران",36.2605,59.6168,"Asia/Tehran","mashhad"],["أصفهان","إيران",32.6546,51.668,"Asia/Tehran","isfahan"],["شيراز","إيران",29.5918,52.5837,"Asia/Tehran","shiraz"],["تبريز","إيران",38.0962,46.2738,"Asia/Tehran",""],["الأهواز","إيران",31.3183,48.6706,"Asia/Tehran",""],["قم","إيران",34.6416,50.8746,"Asia/Tehran","qom"],["كرمانشاه","إيران",34.3142,47.065,"Asia/Tehran",""],["كراتشي","باكستان",24.8608,67.0011,"Asia/Karachi","karachi"],["لاهور","باكستان",31.5497,74.3436,"Asia/Karachi","lahore"],["إسلام آباد","باكستان",33.7294,73.0931,"Asia/Karachi","islamabad"],["روالبندي","باكستان",33.5651,73.0169,"Asia/Karachi",""],["فيصل آباد","باكستان",31.4504,73.135,"Asia/Karachi",""],["ملتان","باكستان",30.1575,71.5249,"Asia/Karachi",""],["بيشاور","باكستان",34.0151,71.5249,"Asia/Karachi","peshawar"],["كويتا","باكستان",30.1798,66.975,"Asia/Karachi",""],["حيدر آباد","باكستان",25.396,68.3578,"Asia/Karachi",""],["دلهي","الهند",28.6139,77.209,"Asia/Kolkata","delhi"],["مومباي","الهند",19.076,72.8777,"Asia/Kolkata","mumbai"],["بنغالور","الهند",12.9716,77.5946,"Asia/Kolkata","bangalore"],["حيدر آباد","الهند",17.385,78.4867,"Asia/Kolkata","hyderabad"],["تشيناي","الهند",13.0827,80.2707,"Asia/Kolkata","chennai"],["كولكاتا","الهند",22.5726,88.3639,"Asia/Kolkata","kolkata"],["أحمد آباد","الهند",23.0225,72.5714,"Asia/Kolkata",""],["بونا","الهند",18.5204,73.8567,"Asia/Kolkata","pune"],["جايبور","الهند",26.9124,75.7873,"Asia/Kolkata",""],["لكناو","الهند",26.8467,80.9462,"Asia/Kolkata","lucknow"],["دكا","بنغلاديش",23.8103,90.4125,"Asia/Dhaka","dhaka"],["شيتاغونغ","بنغلاديش",22.3569,91.7832,"Asia/Dhaka",""],["جاكرتا","إندونيسيا",-6.2088,106.8456,"Asia/Jakarta","jakarta"],["سورابايا","إندونيسيا",-7.2575,112.7521,"Asia/Jakarta","surabaya"],["باندونغ","إندونيسيا",-6.9175,107.6191,"Asia/Jakarta",""],["ميدان","إندونيسيا",3.5952,98.6722,"Asia/Jakarta",""],["ماكاسار","إندونيسيا",-5.1477,119.4327,"Asia/Makassar",""],["باليمبانغ","إندونيسيا",-2.9761,104.7754,"Asia/Jakarta",""],["كوالالمبور","ماليزيا",3.139,101.6869,"Asia/Kuala_Lumpur","kuala lumpur"],["جورج تاون","ماليزيا",5.4141,100.3288,"Asia/Kuala_Lumpur","penang بينانغ"],["جوهور بهرو","ماليزيا",1.4927,103.7414,"Asia/Kuala_Lumpur",""],["إيبوه","ماليزيا",4.5975,101.0901,"Asia/Kuala_Lumpur",""],["كوتا كينابالو","ماليزيا",5.9804,116.0735,"Asia/Kuala_Lumpur",""],["كوتشينغ","ماليزيا",1.5497,110.3592,"Asia/Kuala_Lumpur",""],["سنغافورة","سنغافورة",1.3521,103.8198,"Asia/Singapore","singapore"],["بانكوك","تايلاند",13.7563,100.5018,"Asia/Bangkok","bangkok"],["مانيلا","الفلبين",14.5995,120.9842,"Asia/Manila","manila"],["هانوي","فيتنام",21.0278,105.8342,"Asia/Ho_Chi_Minh","hanoi"],["هونغ كونغ","الصين",22.3193,114.1694,"Asia/Hong_Kong","hong kong"],["بكين","الصين",39.9042,116.4074,"Asia/Shanghai","beijing"],["شنغهاي","الصين",31.2304,121.4737,"Asia/Shanghai","shanghai"],["غوانغجو","الصين",23.1291,113.2644,"Asia/Shanghai","guangzhou"],["طوكيو","اليابان",35.6762,139.6503,"Asia/Tokyo","tokyo"],["سيول","كوريا الجنوبية",37.5665,126.978,"Asia/Seoul","seoul"],["لندن","بريطانيا",51.5074,-0.1278,"Europe/London","london"],["مانشستر","بريطانيا",53.4808,-2.2426,"Europe/London","manchester"],["برمنغهام","بريطانيا",52.4862,-1.8904,"Europe/London","birmingham"],["غلاسكو","بريطانيا",55.8642,-4.2518,"Europe/London","glasgow"],["إدنبرة","بريطانيا",55.9533,-3.1883,"Europe/London","edinburgh"],["كارديف","بريطانيا",51.4816,-3.1791,"Europe/London","cardiff"],["دبلن","أيرلندا",53.3498,-6.2603,"Europe/Dublin","dublin"],["باريس","فرنسا",48.8566,2.3522,"Europe/Paris","paris"],["مارسيليا","فرنسا",43.2965,5.3698,"Europe/Paris","marseille"],["ليون","فرنسا",45.764,4.8357,"Europe/Paris","lyon"],["برلين","ألمانيا",52.52,13.405,"Europe/Berlin","berlin"],["هامبورغ","ألمانيا",53.5511,9.9937,"Europe/Berlin","hamburg"],["ميونخ","ألمانيا",48.1351,11.582,"Europe/Berlin","munich"],["فرانكفورت","ألمانيا",50.1109,8.6821,"Europe/Berlin","frankfurt"],["كولونيا","ألمانيا",50.9375,6.9603,"Europe/Berlin","cologne"],["مدريد","إسبانيا",40.4168,-3.7038,"Europe/Madrid","madrid"],["برشلونة","إسبانيا",41.3874,2.1686,"Europe/Madrid","barcelona"],["فالنسيا","إسبانيا",39.4699,-0.3763,"Europe/Madrid","valencia"],["روما","إيطاليا",41.9028,12.4964,"Europe/Rome","rome"],["ميلان","إيطاليا",45.4642,9.19,"Europe/Rome","milan"],["نابولي","إيطاليا",40.8518,14.2681,"Europe/Rome","naples"],["أمستردام","هولندا",52.3676,4.9041,"Europe/Amsterdam","amsterdam"],["روتردام","هولندا",51.9244,4.4777,"Europe/Amsterdam","rotterdam"],["بروكسل","بلجيكا",50.8503,4.3517,"Europe/Brussels","brussels"],["فيينا","النمسا",48.2082,16.3738,"Europe/Vienna","vienna"],["زيورخ","سويسرا",47.3769,8.5417,"Europe/Zurich","zurich"],["جنيف","سويسرا",46.2044,6.1432,"Europe/Zurich","geneva"],["ستوكهولم","السويد",59.3293,18.0686,"Europe/Stockholm","stockholm"],["أوسلو","النرويج",59.9139,10.7522,"Europe/Oslo","oslo"],["كوبنهاغن","الدنمارك",55.6761,12.5683,"Europe/Copenhagen","copenhagen"],["هلسنكي","فنلندا",60.1699,24.9384,"Europe/Helsinki","helsinki"],["وارسو","بولندا",52.2297,21.0122,"Europe/Warsaw","warsaw"],["براغ","التشيك",50.0755,14.4378,"Europe/Prague","prague"],["بودابست","المجر",47.4979,19.0402,"Europe/Budapest","budapest"],["بوخارست","رومانيا",44.4268,26.1025,"Europe/Bucharest","bucharest"],["صوفيا","بلغاريا",42.6977,23.3219,"Europe/Sofia","sofia"],["أثينا","اليونان",37.9838,23.7275,"Europe/Athens","athens"],["لشبونة","البرتغال",38.7223,-9.1393,"Europe/Lisbon","lisbon"],["موسكو","روسيا",55.7558,37.6173,"Europe/Moscow","moscow"],["كييف","أوكرانيا",50.4501,30.5234,"Europe/Kyiv","kyiv"],["مينسك","بيلاروسيا",53.9006,27.559,"Europe/Minsk","minsk"],["نيويورك","أمريكا",40.7128,-74.006,"America/New_York","new york"],["واشنطن","أمريكا",38.9072,-77.0369,"America/New_York","washington"],["شيكاغو","أمريكا",41.8781,-87.6298,"America/Chicago","chicago"],["هيوستن","أمريكا",29.7604,-95.3698,"America/Chicago","houston"],["لوس أنجلوس","أمريكا",34.0522,-118.2437,"America/Los_Angeles","los angeles"],["سان فرانسيسكو","أمريكا",37.7749,-122.4194,"America/Los_Angeles","san francisco"],["ميامي","أمريكا",25.7617,-80.1918,"America/New_York","miami"],["أتلانتا","أمريكا",33.749,-84.388,"America/New_York","atlanta"],["دالاس","أمريكا",32.7767,-96.797,"America/Chicago","dallas"],["بوسطن","أمريكا",42.3601,-71.0589,"America/New_York","boston"],["ديترويت","أمريكا",42.3314,-83.0458,"America/New_York","detroit"],["سياتل","أمريكا",47.6062,-122.3321,"America/Los_Angeles","seattle"],["فينيكس","أمريكا",33.4484,-112.074,"America/Denver","phoenix"],["دنفر","أمريكا",39.7392,-104.9903,"America/Denver","denver"],["تورونتو","كندا",43.6532,-79.3832,"America/Toronto","toronto"],["فانكوفر","كندا",49.2827,-123.1207,"America/Vancouver","vancouver"],["مونتريال","كندا",45.5019,-73.5674,"America/Toronto","montreal"],["أوتاوا","كندا",45.4215,-75.6972,"America/Toronto","ottawa"],["مكسيكو سيتي","المكسيك",19.4326,-99.1332,"America/Mexico_City","mexico city"],["ساو باولو","البرازيل",-23.5505,-46.6333,"America/Sao_Paulo","sao paulo"],["ريو دي جانيرو","البرازيل",-22.9068,-43.1729,"America/Sao_Paulo","rio"],["بوينس آيرس","الأرجنتين",-34.6037,-58.3816,"America/Argentina/Buenos_Aires","buenos aires"],["سانتياغو","تشيلي",-33.4489,-70.6693,"America/Santiago","santiago"],["ليما","بيرو",-12.0464,-77.0428,"America/Lima","lima"],["بوغوتا","كولومبيا",4.71099,-74.0721,"America/Bogota","bogota"],["سيدني","أستراليا",-33.8688,151.2093,"Australia/Sydney","sydney"],["ملبورن","أستراليا",-37.8136,144.9631,"Australia/Sydney","melbourne"],["بريزبن","أستراليا",-27.4698,153.0251,"Australia/Brisbane","brisbane"],["بيرث","أستراليا",-31.9505,115.8605,"Australia/Perth","perth"],["أديلايد","أستراليا",-34.9285,138.6007,"Australia/Adelaide","adelaide"],["كانبرا","أستراليا",-35.2809,149.13,"Australia/Sydney","canberra"],["أوكلاند","نيوزيلندا",-36.8485,174.7633,"Pacific/Auckland","auckland"],["ويلينغتون","نيوزيلندا",-41.2865,174.7762,"Pacific/Auckland","wellington"]];
 const NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 const ORDER=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
 
 let state=JSON.parse(localStorage.getItem('muezzin')||'{}');
 state.city=state.city||0; state.method=state.method||'egypt'; state.asr=state.asr||1;
 state.on=state.on||{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true};
+state.theme=state.theme||'cream'; state.night=!!state.night;
 if(state.gps===undefined)state.gps=null;
+if(!CITIES[state.city])state.city=0;
 function save(){localStorage.setItem('muezzin',JSON.stringify(state))}
 
-const citySel=document.getElementById('citySel'),search=document.getElementById('search');
-function fillCities(filter){
-  citySel.innerHTML='';
-  CITIES.forEach((c,i)=>{if(filter&&!(c[0]+c[1]).includes(filter))return;
-    const o=document.createElement('option');o.value=i;o.textContent=c[0]+'، '+c[1];citySel.appendChild(o)});
-  if(!state.gps)citySel.value=state.city;
+/* ===== Themes + night mode ===== */
+const THEMES=[
+ ['cream','الكريمي','#f8f2e2','#0f5c4d'],
+ ['emerald','الزمردي','#e7f3ec','#0b6e4f'],
+ ['sky','السماوي','#e8f1f8','#16648c'],
+ ['rose','الوردي','#f9ecec','#9c3d54'],
+ ['lavender','اللافندر','#efeaf8','#5b4396']
+];
+const BAR_COLORS={cream:'#f8f2e2',emerald:'#e7f3ec',sky:'#e8f1f8',rose:'#f9ecec',lavender:'#efeaf8',night:'#12211f'};
+function applyTheme(){
+  const t=state.night?'night':state.theme;
+  document.documentElement.dataset.theme=t;
+  document.querySelectorAll('.themeBtn').forEach(b=>b.classList.toggle('sel',b.dataset.theme===state.theme));
+  const nt=document.getElementById('nightToggle');if(nt)nt.checked=state.night;
+  if(window.AndroidBridge&&window.AndroidBridge.setBars){
+    try{window.AndroidBridge.setBars(BAR_COLORS[t]||'#f8f2e2',t!=='night')}catch(e){}
+  }
 }
-search.oninput=()=>fillCities(search.value.trim());
-citySel.onchange=()=>{state.city=+citySel.value;state.gps=null;save();render()};
+const themesBox=document.getElementById('themes');
+THEMES.forEach(([id,name,bg,main])=>{
+  const b=document.createElement('button');b.className='themeBtn';b.dataset.theme=id;
+  b.innerHTML='<span class="dot" style="background:linear-gradient(135deg,'+bg+' 55%,'+main+' 55%)"></span>'+name;
+  b.onclick=()=>{state.theme=id;state.night=false;save();applyTheme()};
+  themesBox.appendChild(b);
+});
+document.getElementById('nightToggle').onchange=e=>{state.night=e.target.checked;save();applyTheme()};
+
+/* ===== Settings sheet ===== */
+const settingsOverlay=document.getElementById('settingsOverlay');
+document.getElementById('settingsBtn').onclick=()=>{settingsOverlay.classList.add('show');showResults(search.value)};
+document.getElementById('settingsClose').onclick=()=>settingsOverlay.classList.remove('show');
+settingsOverlay.onclick=e=>{if(e.target===settingsOverlay)settingsOverlay.classList.remove('show')};
+
+/* ===== City search: forgiving Arabic matching, visible results ===== */
+function norm(s){
+  return (s||'').toLowerCase()
+    .replace(/[ً-ٰٟ]/g,'')
+    .replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'')
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').trim();
+}
+const CITY_KEYS=CITIES.map(c=>norm(c[0]+' '+c[1]+' '+(c[5]||'')));
+function matchCities(q){
+  const nq=norm(q);
+  if(!nq)return CITIES.map((c,i)=>i);
+  const words=nq.split(' ').filter(Boolean);
+  const scored=[];
+  CITIES.forEach((c,i)=>{
+    const key=CITY_KEYS[i],name=norm(c[0]);
+    if(!words.every(w=>key.includes(w)||key.replace(/ /g,'').includes(w)))return;
+    let score=2;
+    if(name===nq)score=0;else if(name.startsWith(nq))score=1;
+    scored.push([score,i]);
+  });
+  scored.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  return scored.map(x=>x[1]);
+}
+const citySel=document.getElementById('citySel'),search=document.getElementById('search');
+const cityResults=document.getElementById('cityResults'),searchCount=document.getElementById('searchCount');
+function fillCities(idxs){
+  citySel.innerHTML='';
+  idxs.forEach(i=>{const c=CITIES[i];const o=document.createElement('option');
+    o.value=i;o.textContent=c[0]+'، '+c[1];citySel.appendChild(o)});
+  if(!state.gps&&idxs.includes(state.city))citySel.value=state.city;
+}
+function showResults(q){
+  const idxs=matchCities(q);
+  fillCities(idxs);
+  cityResults.innerHTML='';
+  searchCount.textContent=idxs.length?('وجدنا '+idxs.length+' مدينة — اضغط مدينتك لاختيارها'):'';
+  if(!idxs.length){
+    cityResults.innerHTML='<div class="none">لا توجد مدينة بهذا الاسم في القائمة.<br>جرّب كتابة الاسم بصورة أخرى، أو استخدم «موقعي الحالي» في الأعلى.</div>';
+    return;
+  }
+  idxs.slice(0,80).forEach(i=>{
+    const c=CITIES[i],b=document.createElement('button');
+    b.textContent=c[0]+'، '+c[1];
+    if(!state.gps&&i===state.city)b.className='sel';
+    b.onclick=()=>selectCity(i);
+    cityResults.appendChild(b);
+  });
+  if(idxs.length>80){
+    const d=document.createElement('div');d.className='none';
+    d.textContent='… و'+(idxs.length-80)+' مدينة أخرى، اكتب في البحث لتضييق النتائج';
+    cityResults.appendChild(d);
+  }
+}
+function selectCity(i){
+  state.city=i;state.gps=null;save();render();showResults(search.value);
+}
+search.oninput=()=>showResults(search.value);
+citySel.onchange=()=>selectCity(+citySel.value);
 document.getElementById('methodSel').value=state.method;
 document.getElementById('asrSel').value=state.asr;
 document.getElementById('methodSel').onchange=e=>{state.method=e.target.value;save();render()};
 document.getElementById('asrSel').onchange=e=>{state.asr=+e.target.value;save();render()};
+
 const popupOverlay=document.getElementById('popupOverlay');
 function showPopup(title,msg){
   document.getElementById('popupTitle').textContent=title;
@@ -187,7 +324,7 @@ function setLocating(v){
 }
 function locationOk(lat,lng){
   state.gps={lat:lat,lng:lng,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
-  save();setLocating(false);render();
+  save();setLocating(false);render();showResults(search.value);
   showPopup('تم تحديد موقعك','تُحسب أوقات الصلاة الآن حسب موقعك الحالي، ويؤذَّن في وقتها بصوت المؤذن اسعد السر رحمه الله.');
 }
 function locationFail(msg){
@@ -255,7 +392,6 @@ function render(){
     tr.innerHTML='<td>'+NAMES[k]+'</td><td class="t">'+fmt(todayTimes[k])+'</td>';tbl.appendChild(tr)});
   scheduleNative();
 }
-/* send next 7 days of enabled adhan instants to Android */
 function scheduleNative(){
   if(!window.AndroidBridge||!window.AndroidBridge.schedule)return;
   const p=place(),n=nowInZone(p.tz),list=[];
@@ -279,7 +415,10 @@ setInterval(()=>{
   const h=Math.floor(diff/3600),m=Math.floor(diff%3600/60),s=Math.floor(diff%60);
   document.getElementById('count').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
 },1000);
-fillCities('');render();
+document.getElementById('year').textContent=new Date().getFullYear();
+applyTheme();
+showResults('');
+render();
 setInterval(render,60000);
 </script>
 </body>
