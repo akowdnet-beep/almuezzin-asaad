@@ -1,0 +1,44 @@
+name: Unzip update
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract package stripping root folder
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, hashlib
+          z = zipfile.ZipFile('almuezzin-asaad.zip')
+          names = [n for n in z.namelist() if n and not n.endswith('/')]
+          roots = {n.split('/')[0] for n in names}
+          strip = len(roots) == 1 and all('/' in n for n in names)
+          print('ROOTS', roots, 'STRIP', strip, 'FILES', len(names))
+          for n in names:
+              rel = '/'.join(n.split('/')[1:]) if strip else n
+              print('FILE', rel)
+              if not rel or rel.startswith('../'):
+                  continue
+              data = z.read(n)
+              if rel.startswith('.github/workflows/'):
+                  old = pathlib.Path(rel)
+                  same = old.exists() and old.read_bytes() == data
+                  print('WORKFLOW', rel, 'SAME_AS_REPO', same, 'SHA256', hashlib.sha256(data).hexdigest())
+                  if not same:
+                      print('WORKFLOW_CONTENT_BEGIN', rel)
+                      print(data.decode('utf-8', 'replace'))
+                      print('WORKFLOW_CONTENT_END', rel)
+                  continue
+              p = pathlib.Path(rel)
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          PY
+          rm almuezzin-asaad.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Update from almuezzin-asaad.zip"
+          git push
