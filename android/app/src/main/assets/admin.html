@@ -293,11 +293,11 @@ const DEFAULTS = {
   },
   custom:[],
   nav:{show:true,style:"glass",bg:"#14120d",ink:"#a89f8d",active:"#d4af37",
-       height:68,radius:22,iconSize:22,labelSize:12,labels:true,
+       height:54,radius:18,labelSize:16,labels:true,
        items:[
-         {id:"adhkar",label:"الأذكار",icon:"🤲",show:true,order:1,target:"adhkar"},
-         {id:"times",label:"أوقات الأذان",icon:"🕌",show:true,order:2,target:"home"},
-         {id:"settings",label:"الإعدادات",icon:"⚙️",show:true,order:3,target:"settings"}
+         {id:"adhkar",label:"الأذكار",icon:"",show:true,order:1,target:"adhkar"},
+         {id:"times",label:"أوقات الأذان",icon:"",show:true,order:2,target:"home"},
+         {id:"settings",label:"الإعدادات",icon:"",show:true,order:3,target:"settings"}
        ]},
   pages:[]
 };
@@ -404,9 +404,10 @@ function ensureNavPages(){
   if(!Array.isArray(cfg.pages)) cfg.pages=[];
   cfg.pages=cfg.pages.filter(pg=>pg&&pg.id).map(pg=>({id:String(pg.id),title:pg.title||"صفحة",icon:pg.icon||"⭐"}));
   cfg.nav=deepMerge(DEFAULTS.nav,(cfg.nav&&typeof cfg.nav==="object")?cfg.nav:{});
+  cfg.nav.height=Math.max(44,Math.min(60,+cfg.nav.height||54));cfg.nav.labelSize=Math.max(12,Math.min(20,+cfg.nav.labelSize||16));cfg.nav.labels=true;delete cfg.nav.iconSize;
   if(!Array.isArray(cfg.nav.items)||!cfg.nav.items.length) cfg.nav.items=clone(DEFAULTS.nav.items);
   cfg.nav.items=cfg.nav.items.filter(it=>it&&it.id).map((it,i)=>({
-    id:String(it.id),label:it.label||"زر",icon:it.icon||"⭐",
+    id:String(it.id),label:it.label||"زر",icon:"",
     show:it.show!==false,order:+it.order||i+1,
     target:validPage(it.target)?it.target:"home"}));
   cfg.nav.items.slice().sort((a,b)=>a.order-b.order).forEach((it,i)=>it.order=i+1);
@@ -575,16 +576,13 @@ function renderNav(){
     rowColor("الخلفية","nav.bg")+
     rowColor("النص","nav.ink")+
     rowColor("النشط","nav.active")+
-    rowRange("الارتفاع","nav.height",48,96,1,"")+
+    rowRange("الارتفاع","nav.height",44,60,1,"")+
     rowRange("الانحناء","nav.radius",0,40,1,"")+
-    rowRange("حجم الأيقونة","nav.iconSize",16,34,1,"")+
-    rowRange("حجم التسمية","nav.labelSize",9,18,1,"")+
-    rowToggle("إظهار التسميات","nav.labels");
+    rowRange("حجم الكتابة","nav.labelSize",12,20,1,"");
   const items=cfg.nav.items.map((it,i)=>({it,i})).sort((a,b)=>a.it.order-b.it.order);
   $("#navItems").innerHTML=items.map(({it,i},pos)=>`
     <div class="card-item${it.show?"":" off"}${openNavKey===it.id?" open":""}">
       <div class="card-head">
-        <span class="ic">${esc(it.icon)}</span>
         <span class="nm">${esc(it.label)}<br><span class="tp">${esc(pageName(it.target))}</span></span>
         <button class="btn sm icon" data-navmove="${pos}:-1" ${pos===0?"disabled style='opacity:.35'":""}>▲</button>
         <button class="btn sm icon" data-navmove="${pos}:1" ${pos===items.length-1?"disabled style='opacity:.35'":""}>▼</button>
@@ -593,9 +591,6 @@ function renderNav(){
       </div>
       <div class="card-body">
         <div class="row col"><label>التسمية</label><input type="text" data-bind="nav.items.${i}.label" value="${esc(it.label)}"></div>
-        <div class="row"><label>الأيقونة</label>
-          <input type="text" data-bind="nav.items.${i}.icon" value="${esc(it.icon)}" maxlength="6" style="flex:0 0 84px;text-align:center;font-size:19px"></div>
-        ${iconPicks("navicon",i,it.icon)}
         <div class="row"><label>الوجهة</label><select data-bind="nav.items.${i}.target">${pageOpts(it.target)}</select></div>
         ${CORE_NAV.includes(it.id)?"":`<div class="actions"><button class="btn sm danger" data-navdel="${i}">🗑️ حذف الزر</button></div>`}
       </div>
@@ -628,7 +623,7 @@ function renderPages(){
 }
 function addNavButtonForPage(pg){
   const order=Math.max(0,...cfg.nav.items.map(x=>x.order))+1;
-  const it={id:"n"+newId(),label:pg.title,icon:pg.icon,show:true,order,target:pg.id};
+  const it={id:"n"+newId(),label:pg.title,icon:"",show:true,order,target:pg.id};
   cfg.nav.items.push(it); return it;
 }
 function renderPresets(){
@@ -982,7 +977,7 @@ $("#btnReset").onclick=()=>{
 
 $("#addNavItem").onclick=()=>{
   const order=Math.max(0,...cfg.nav.items.map(x=>x.order))+1;
-  const it={id:"n"+newId(),label:"زر جديد",icon:"⭐",show:true,order,target:"home"};
+  const it={id:"n"+newId(),label:"زر جديد",icon:"",show:true,order,target:"home"};
   cfg.nav.items.push(it);openNavKey=it.id;renderNav();sync();
 };
 $("#addPage").onclick=()=>{
