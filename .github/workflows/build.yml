@@ -13,18 +13,12 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-      - name: Copy web files into Android assets
-        run: |
-          mkdir -p android/app/src/main/assets
-          cp index.html android/app/src/main/assets/
-          cp admin.html android/app/src/main/assets/
-          cp adhan.mp3 android/app/src/main/assets/ || true
-          cp manifest.webmanifest android/app/src/main/assets/ || true
-          cp -r icons android/app/src/main/assets/ || true
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease --no-daemon
+      - name: Prepare APK file
+        run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk muezzin-asaad.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: almuezzin-asaad-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: muezzin-asaad-apk
+          path: muezzin-asaad.apk
