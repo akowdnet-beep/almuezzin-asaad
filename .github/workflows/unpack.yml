@@ -1,0 +1,38 @@
+name: Unpack v1.1.5
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace repo contents with package root
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q almuezzin-asaad.zip -d /tmp/pkg
+          echo '=== Package top level ==='
+          ls -la /tmp/pkg
+          SRC=/tmp/pkg
+          count=$(find /tmp/pkg -mindepth 1 -maxdepth 1 | wc -l)
+          if [ "$count" -eq 1 ] && [ -d "$(find /tmp/pkg -mindepth 1 -maxdepth 1)" ]; then SRC="$(find /tmp/pkg -mindepth 1 -maxdepth 1)"; fi
+          echo "Source root: $SRC"
+          echo '=== Package files ==='
+          (cd "$SRC" && find . -type f | sort)
+          if [ -f "$SRC/.github/workflows/build.yml" ]; then echo '=== Package build.yml ==='; cat "$SRC/.github/workflows/build.yml"; fi
+          rm -rf /tmp/workflows && mkdir -p /tmp/workflows
+          cp -a .github/workflows/. /tmp/workflows/
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          rm -rf .github/workflows
+          mkdir -p .github
+          cp -a /tmp/workflows .github/workflows
+          rm -f almuezzin-asaad.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'المؤذن اسعد v1.1.5'
+          git push
