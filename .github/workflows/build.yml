@@ -9,6 +9,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
       - name: Install Android SDK packages
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
@@ -17,7 +18,7 @@ jobs:
         working-directory: android
         run: gradle assembleRelease --no-daemon
       - name: Prepare APK file
-        run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk muezzin-asaad.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk muezzin-asaad.apk
       - uses: actions/upload-artifact@v4
         with:
           name: muezzin-asaad-apk
