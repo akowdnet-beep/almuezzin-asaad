@@ -1,78 +1,48 @@
 name: Unzip Update
+
 on:
-  push:
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
-  unzip:
+  patch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack zip, keep improved build.yml, toggle adhan button, safe-area top
+      - name: Toggle adhan listen icon to stop while playing, remove this workflow
         run: |
           python3 - <<'PY'
-          import zipfile, pathlib, re, shutil
-          root = pathlib.Path('.')
-          build = (root / '.github/workflows/build.yml').read_bytes()
-          z = zipfile.ZipFile('almuezzin-asaad.zip')
-          infos = [i for i in z.infolist() if not i.is_dir() and '__MACOSX' not in i.filename and not i.filename.endswith('.DS_Store')]
-          parts = [pathlib.PurePosixPath(i.filename).parts for i in infos]
-          strip = bool(parts) and len(parts[0]) > 1 and all(len(p) > 1 and p[0] == parts[0][0] for p in parts)
-          print('files:', len(infos), 'strip root:', strip, parts[0][0] if strip else '')
-          for p in list(root.iterdir()):
-              if p.name in {'.git', 'almuezzin-asaad.zip'}:
-                  continue
-              shutil.rmtree(p) if p.is_dir() else p.unlink()
-          for info, pp in zip(infos, parts):
-              rel = pathlib.Path(*pp[1:]) if strip else pathlib.Path(*pp)
-              if '..' in rel.parts or str(rel) in ('', '.'):
-                  continue
-              dest = root / rel
-              dest.parent.mkdir(parents=True, exist_ok=True)
-              dest.write_bytes(z.read(info))
-          bp = root / '.github/workflows/build.yml'
-          bp.parent.mkdir(parents=True, exist_ok=True)
-          bp.write_bytes(build)
-          (root / 'almuezzin-asaad.zip').unlink()
-          idx = root / 'index.html'
+          import pathlib, re
+          idx = pathlib.Path('index.html')
           html = idx.read_text(encoding='utf-8')
           html = re.sub(r'\s*<button id="stopBtn"[^>]*>.*?</button>', '', html, flags=re.S)
-          new_js = ("const testBtn=document.getElementById('testBtn');\n"
-                    "function setAdhanBtn(playing){testBtn.textContent=playing?'⏹ إيقاف':'▶ استمع للأذان';}\n"
-                    "testBtn.onclick=()=>{if(!audio.paused){audio.pause();audio.currentTime=0;setAdhanBtn(false);return;}audio.currentTime=0;audio.play();};\n"
-                    "audio.onplay=()=>setAdhanBtn(true);\n"
-                    "audio.onpause=()=>setAdhanBtn(false);\n"
-                    "audio.onended=()=>setAdhanBtn(false);")
-          html2, n = re.subn(r"document\.getElementById\('testBtn'\)\.onclick=.*?audio\.onended=[^\n]*", new_js, html, flags=re.S)
+          new_js = (
+              "const testBtn=document.getElementById('testBtn');\n"
+              "function setAdhanBtn(playing){testBtn.textContent=playing?'⏹ إيقاف':'▶ استمع للأذان';}\n"
+              "testBtn.onclick=()=>{if(!audio.paused){audio.pause();audio.currentTime=0;setAdhanBtn(false);return;}audio.currentTime=0;audio.play();};\n"
+              "audio.onplay=()=>setAdhanBtn(true);\n"
+              "audio.onpause=()=>setAdhanBtn(false);\n"
+              "audio.onended=()=>setAdhanBtn(false);"
+          )
+          html2, n = re.subn(r"document\.getElementById\('testBtn'\)\.onclick=.*?audio\.onended=[^\n]*", new_js, html, count=1, flags=re.S)
+          print('replacements:', n)
           if n == 0:
-              if 'stopBtn' not in html and '⏹' in html and 'testBtn' in html:
+              if 'stopBtn' not in html and '⏹' in html and 'setAdhanBtn' in html:
                   html2 = html
                   print('adhan toggle already present')
               else:
                   raise SystemExit('Adhan button code not found in index.html')
           html = html2
-          assert 'id="stopBtn"' not in html, 'separate stop button still present'
-          assert '⏹' in html and 'testBtn' in html, 'stop toggle missing'
-          if 'viewport-fit=cover' not in html:
-              html, nv = re.subn(r'(<meta[^>]*name="viewport"[^>]*content=")([^"]*)(")', lambda m: m.group(1) + m.group(2).rstrip(', ') + ', viewport-fit=cover' + m.group(3), html, count=1)
-              print('viewport-fit added:', nv)
-          if 'safe-area-inset-top' not in html:
-              css = '/* safe-area-top: keep app content below status bar (battery/network) */\nbody{padding-top:env(safe-area-inset-top, 0px);box-sizing:border-box;}\n'
-              if '</style>' in html:
-                  html = html.replace('</style>', css + '</style>', 1)
-              else:
-                  html = html.replace('</head>', '<style>' + css + '</style></head>', 1)
-          assert 'safe-area-inset-top' in html, 'safe-area top missing'
-          assert 'viewport-fit=cover' in html, 'viewport-fit=cover missing'
+          assert 'stopBtn' not in html, 'separate stop button/code still present'
+          assert '⏹ إيقاف' in html and 'setAdhanBtn(true)' in html, 'stop toggle missing'
           idx.write_text(html, encoding='utf-8')
-          print('index.html patched: stopBtn removed, safe-area top added')
+          pathlib.Path('.github/workflows/unzip-update.yml').unlink()
+          print('patched index.html; removed unzip-update.yml')
           PY
-      - name: Commit unpacked update
-        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git status --short
-          git commit -m "Update from almuezzin-asaad.zip; adhan icon toggles to stop; safe-area top"
-          git push
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Adhan listen icon toggles to stop while playing" && git push; fi
