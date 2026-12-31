@@ -6,35 +6,46 @@
 <title>المؤذن اسعد</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0a0a0a;color:#f5ead2;min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 18px)}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:#23403a;min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 18px);background-color:#f8f2e2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23b8860b' stroke-opacity='0.13'%3E%3Cpath d='M36 6 L45 27 L66 36 L45 45 L36 66 L27 45 L6 36 L27 27 Z'/%3E%3Ccircle cx='36' cy='36' r='9'/%3E%3Cpath d='M0 0 L18 18 M72 0 L54 18 M0 72 L18 54 M72 72 L54 54'/%3E%3C/g%3E%3C/svg%3E")}
 .wrap{max-width:560px;margin:0 auto}
-h1{margin:6px 0 2px;font-size:34px;color:#d4af37;text-align:center}
-.waqf{text-align:center;color:#cbbd93;font-size:15px;margin-bottom:14px}
-.card{background:linear-gradient(160deg,#171410,#100e0a);border:1px solid #3a2f18;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-.loc{font-size:20px;font-weight:700;color:#fff;text-align:center}
-.date{text-align:center;color:#cbbd93;margin-top:4px;font-size:14px}
+.orn{text-align:center;color:#b8860b;font-size:17px;letter-spacing:8px;margin-top:2px}
+h1{margin:2px 0 2px;font-size:36px;color:#0f5c4d;text-align:center}
+.waqf{text-align:center;color:#7a6a3f;font-size:15px;margin-bottom:14px}
+.card{background:rgba(255,253,247,.94);border:1px solid #e2d0a2;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(122,96,40,.13)}
+.loc{font-size:21px;font-weight:700;color:#0f5c4d;text-align:center}
+.date{text-align:center;color:#7a6a3f;margin-top:4px;font-size:14px}
 .next{text-align:center;margin-top:10px}
-.next .name{font-size:17px;color:#d4af37}
-.next .count{font-size:40px;font-weight:800;color:#fff;direction:ltr}
+.next .name{font-size:17px;color:#a87908;font-weight:700}
+.next .count{font-size:42px;font-weight:800;color:#0f5c4d;direction:ltr}
 table{width:100%;border-collapse:collapse}
-td{padding:13px 8px;font-size:19px;border-bottom:1px solid #2a2317}
+td{padding:13px 8px;font-size:19px;border-bottom:1px solid #eee0ba}
 tr:last-child td{border-bottom:none}
-td.t{text-align:left;direction:ltr;font-weight:700;color:#fff}
-tr.active td{color:#d4af37}
-tr.active td.t{color:#d4af37}
-label{display:block;font-size:14px;color:#cbbd93;margin:10px 0 5px}
-select,input{width:100%;padding:12px;border-radius:12px;border:1px solid #3a2f18;background:#1c1811;color:#fff;font-size:16px}
-button{width:100%;padding:14px;border:none;border-radius:14px;background:#d4af37;color:#141005;font-size:17px;font-weight:800;margin-top:12px;cursor:pointer}
-button.ghost{background:#241d11;color:#d4af37;border:1px solid #3a2f18}
+td.t{text-align:left;direction:ltr;font-weight:700;color:#23403a}
+tr.active td{color:#0f5c4d;background:#e9f4ee;font-weight:800}
+tr.active td:first-child{border-radius:0 12px 12px 0}
+tr.active td:last-child{border-radius:12px 0 0 12px}
+label{display:block;font-size:14px;color:#7a6a3f;margin:10px 0 5px}
+select,input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddca96;background:#fffdf7;color:#23403a;font-size:16px}
+button{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(160deg,#12705c,#0f5c4d);color:#fffdf7;font-size:17px;font-weight:800;margin-top:12px;cursor:pointer;box-shadow:0 6px 16px rgba(15,92,77,.25)}
+button:disabled{opacity:.65}
+button.ghost{background:#fffdf7;color:#0f5c4d;border:1px solid #cdb877;box-shadow:none}
 .row{display:flex;gap:10px}.row>*{flex:1}
-.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2a2317;font-size:16px}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee0ba;font-size:16px}
 .switch:last-child{border-bottom:none}
-.switch input{width:auto;transform:scale(1.5);accent-color:#d4af37}
-.note{font-size:13px;color:#9c8f6d;text-align:center;line-height:1.7}
+.switch input{width:auto;transform:scale(1.5);accent-color:#0f5c4d}
+.note{font-size:13px;color:#8a7a4d;text-align:center;line-height:1.7}
+.popupOverlay{position:fixed;inset:0;background:rgba(35,64,58,.42);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.popupOverlay.show{display:flex}
+.popup{background:#fffdf7;border:1px solid #d9c27e;border-radius:24px;max-width:380px;width:100%;padding:24px 22px 18px;text-align:center;box-shadow:0 18px 44px rgba(70,54,16,.28);animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+.popup .pOrn{color:#b8860b;font-size:20px;letter-spacing:6px}
+.popup h2{margin:6px 0 8px;font-size:21px;color:#0f5c4d}
+.popup p{margin:0 0 6px;font-size:16px;line-height:1.8;color:#41544e}
 </style>
-<link rel="icon" type="image/png" href="icon-512.png"><link rel="apple-touch-icon" href="icon-512.png"></head>
-<body><figure style="text-align:center;margin:16px auto"><img src="muezzin-asaad.png" alt="المؤذن اسعد السر رحمه الله" style="width:min(320px,80vw);height:auto;object-fit:contain;border-radius:16px"><figcaption>المؤذن اسعد السر رحمه الله</figcaption></figure>
+</head>
+<body>
 <div class="wrap">
+<div class="orn">✦ ❁ ✦</div>
 <h1>المؤذن اسعد</h1>
 <div class="waqf">وقفٌ للمؤذن اسعد السر رحمه الله</div>
 
@@ -76,6 +87,15 @@ button.ghost{background:#241d11;color:#d4af37;border:1px solid #3a2f18}
 <button id="testBtn" class="ghost">▶ سماع الأذان</button>
 <button id="stopBtn" class="ghost" style="display:none">⏹ إيقاف</button>
 <div class="note">الأذان بصوت المؤذن اسعد السر رحمه الله في كل الأوقات.<br>الأوقات تُحسب فلكيًا من إحداثيات مدينتك، وقد تختلف دقيقة عن تقويم مسجدك المحلي.</div>
+</div>
+</div>
+
+<div class="popupOverlay" id="popupOverlay">
+<div class="popup" role="dialog" aria-modal="true">
+<div class="pOrn">✦ ❁ ✦</div>
+<h2 id="popupTitle"></h2>
+<p id="popupMsg"></p>
+<button id="popupOk">موافق</button>
 </div>
 </div>
 <audio id="adhanAudio" src="adhan.mp3" preload="none"></audio>
@@ -150,12 +170,46 @@ document.getElementById('methodSel').value=state.method;
 document.getElementById('asrSel').value=state.asr;
 document.getElementById('methodSel').onchange=e=>{state.method=e.target.value;save();render()};
 document.getElementById('asrSel').onchange=e=>{state.asr=+e.target.value;save();render()};
-document.getElementById('gpsBtn').onclick=()=>{
-  if(!navigator.geolocation){alert('الموقع غير متاح');return}
-  navigator.geolocation.getCurrentPosition(p=>{
-    state.gps={lat:p.coords.latitude,lng:p.coords.longitude,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
-    save();render();
-  },()=>alert('تعذّر تحديد الموقع، اختر مدينتك من القائمة'),{enableHighAccuracy:true,timeout:15000});
+const popupOverlay=document.getElementById('popupOverlay');
+function showPopup(title,msg){
+  document.getElementById('popupTitle').textContent=title;
+  document.getElementById('popupMsg').textContent=msg;
+  popupOverlay.classList.add('show');
+}
+function hidePopup(){popupOverlay.classList.remove('show')}
+document.getElementById('popupOk').onclick=hidePopup;
+popupOverlay.onclick=e=>{if(e.target===popupOverlay)hidePopup()};
+const gpsBtn=document.getElementById('gpsBtn');
+let locating=false;
+function setLocating(v){
+  locating=v;gpsBtn.disabled=v;
+  gpsBtn.textContent=v?'جارٍ تحديد موقعك…':'📍 موقعي الحالي';
+}
+function locationOk(lat,lng){
+  state.gps={lat:lat,lng:lng,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
+  save();setLocating(false);render();
+  showPopup('تم تحديد موقعك','تُحسب أوقات الصلاة الآن حسب موقعك الحالي، ويؤذَّن في وقتها بصوت المؤذن اسعد السر رحمه الله.');
+}
+function locationFail(msg){
+  setLocating(false);
+  showPopup('تعذّر تحديد الموقع',msg||'تأكد من تفعيل خدمة الموقع في هاتفك والسماح للتطبيق باستخدامها، أو اختر مدينتك من القائمة.');
+}
+window.onNativeLocation=(lat,lng)=>locationOk(lat,lng);
+window.onNativeLocationError=msg=>locationFail(msg);
+gpsBtn.onclick=()=>{
+  if(locating)return;
+  setLocating(true);
+  if(window.AndroidBridge&&window.AndroidBridge.requestLocation){
+    try{window.AndroidBridge.requestLocation();return}catch(e){}
+  }
+  if(!navigator.geolocation){locationFail('الموقع غير متاح على هذا الجهاز، اختر مدينتك من القائمة.');return}
+  navigator.geolocation.getCurrentPosition(
+    p=>locationOk(p.coords.latitude,p.coords.longitude),
+    ()=>navigator.geolocation.getCurrentPosition(
+      p=>locationOk(p.coords.latitude,p.coords.longitude),
+      ()=>locationFail(),
+      {enableHighAccuracy:false,timeout:20000,maximumAge:600000}),
+    {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 };
 
 const toggles=document.getElementById('toggles');

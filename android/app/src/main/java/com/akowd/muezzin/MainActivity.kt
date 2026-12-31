@@ -2,24 +2,36 @@ package com.akowd.muezzin
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
+import android.view.View
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
+import android.webkit.JsResult
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private var pendingLocation = false
+    private var locationListener: LocationListener? = null
+    private val handler = Handler(Looper.getMainLooper())
 
     inner class Bridge {
         @JavascriptInterface
@@ -28,24 +40,21 @@ class MainActivity : Activity() {
             prefs.edit().putString("list", json).apply()
             Scheduler.scheduleAll(this@MainActivity, json)
         }
+
+        /** Native location: WebView geolocation on file:// is unreliable. */
+        @JavascriptInterface
+        fun requestLocation() {
+            runOnUiThread { startLocation() }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 2)
-        }
-        val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-            try {
-                startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                    Uri.parse("package:$packageName")))
-            } catch (e: Exception) { }
-        }
+        // Light status/navigation bars to match the light theme.
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -53,17 +62,204 @@ class MainActivity : Activity() {
         web.settings.setGeolocationEnabled(true)
         web.webViewClient = WebViewClient()
         web.webChromeClient = object : WebChromeClient() {
-            override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
-                callback.invoke(origin, true, false)
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String, callback: GeolocationPermissions.Callback
+            ) {
+                val granted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+                    PackageManager.PERMISSION_GRANTED ||
+                    checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                    PackageManager.PERMISSION_GRANTED
+                callback.invoke(origin, granted, false)
+            }
+
+            // Elegant popup: message only, never the page address.
+            override fun onJsAlert(
+                view: WebView, url: String, message: String, result: JsResult
+            ): Boolean {
+                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_Material_Light_Dialog_Alert)
+                    .setTitle("المؤذن اسعد")
+                    .setMessage(message)
+                    .setPositiveButton("موافق") { _, _ -> result.confirm() }
+                    .setOnCancelListener { result.cancel() }
+                    .show()
+                return true
+            }
+
+            override fun onJsConfirm(
+                view: WebView, url: String, message: String, result: JsResult
+            ): Boolean {
+                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_Material_Light_Dialog_Alert)
+                    .setTitle("المؤذن اسعد")
+                    .setMessage(message)
+                    .setPositiveButton("موافق") { _, _ -> result.confirm() }
+                    .setNegativeButton("إلغاء") { _, _ -> result.cancel() }
+                    .setOnCancelListener { result.cancel() }
+                    .show()
+                return true
             }
         }
         web.addJavascriptInterface(Bridge(), "AndroidBridge")
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")
+
+        // One combined permission request. Separate back-to-back requests
+        // (and jumping to exact-alarm settings) cancelled each other, so
+        // location never activated.
+        val wanted = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) wanted.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+            checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
+        ) {
+            wanted.add(Manifest.permission.ACCESS_FINE_LOCATION)
+            wanted.add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+        if (wanted.isNotEmpty()) {
+            requestPermissions(wanted.toTypedArray(), REQ_STARTUP)
+        } else {
+            maybeExactAlarmSettings()
+        }
+    }
+
+    private fun maybeExactAlarmSettings() {
+        val prefs = getSharedPreferences("adhan", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("exactAlarmAsked", false)) return
+        val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+            prefs.edit().putBoolean("exactAlarmAsked", true).apply()
+            try {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:$packageName")
+                    )
+                )
+            } catch (e: Exception) { }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_STARTUP) {
+            maybeExactAlarmSettings()
+        }
+        if (requestCode == REQ_LOCATION && pendingLocation) {
+            pendingLocation = false
+            if (hasLocationPermission()) locate()
+            else locationError("لم يُسمح للتطبيق باستخدام الموقع. اسمح له من إعدادات الهاتف، أو اختر مدينتك من القائمة.")
+        }
+    }
+
+    private fun hasLocationPermission(): Boolean =
+        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun startLocation() {
+        if (!hasLocationPermission()) {
+            pendingLocation = true
+            requestPermissions(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ), REQ_LOCATION
+            )
+            return
+        }
+        locate()
+    }
+
+    private fun locate() {
+        val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .filter { try { lm.isProviderEnabled(it) } catch (e: Exception) { false } }
+        if (providers.isEmpty()) {
+            locationError("خدمة الموقع مغلقة في هاتفك. فعّلها من الإعدادات ثم حاول مرة أخرى، أو اختر مدينتك من القائمة.")
+            return
+        }
+        // Fresh last-known fix is enough for prayer times.
+        var best: Location? = null
+        for (p in providers + LocationManager.PASSIVE_PROVIDER) {
+            try {
+                val l = lm.getLastKnownLocation(p) ?: continue
+                if (best == null || l.time > best.time) best = l
+            } catch (e: Exception) { }
+        }
+        if (best != null && System.currentTimeMillis() - best.time < 5 * 60 * 1000L) {
+            locationOk(best)
+            return
+        }
+        stopListening()
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                stopListening()
+                locationOk(location)
+            }
+            @Deprecated("deprecated")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) { }
+            override fun onProviderEnabled(provider: String) { }
+            override fun onProviderDisabled(provider: String) { }
+        }
+        locationListener = listener
+        var requested = false
+        for (p in providers) {
+            try {
+                lm.requestLocationUpdates(p, 0L, 0f, listener, Looper.getMainLooper())
+                requested = true
+            } catch (e: Exception) { }
+        }
+        if (!requested) {
+            if (best != null) locationOk(best)
+            else locationError(null)
+            return
+        }
+        // After 20s fall back to any last-known fix rather than failing.
+        handler.postDelayed({
+            if (locationListener === listener) {
+                stopListening()
+                if (best != null) locationOk(best) else locationError(null)
+            }
+        }, 20000)
+    }
+
+    private fun stopListening() {
+        val listener = locationListener ?: return
+        locationListener = null
+        try {
+            (getSystemService(Context.LOCATION_SERVICE) as LocationManager)
+                .removeUpdates(listener)
+        } catch (e: Exception) { }
+    }
+
+    private fun locationOk(location: Location) {
+        web.evaluateJavascript(
+            "window.onNativeLocation&&window.onNativeLocation(" +
+                location.latitude + "," + location.longitude + ")", null
+        )
+    }
+
+    private fun locationError(message: String?) {
+        val msg = message ?: "تأكد من تفعيل خدمة الموقع في هاتفك والسماح للتطبيق باستخدامها، أو اختر مدينتك من القائمة."
+        web.evaluateJavascript(
+            "window.onNativeLocationError&&window.onNativeLocationError(" +
+                JSONObject.quote(msg) + ")", null
+        )
+    }
+
+    override fun onDestroy() {
+        stopListening()
+        super.onDestroy()
     }
 
     override fun onBackPressed() {
         if (web.canGoBack()) web.goBack() else super.onBackPressed()
+    }
+
+    companion object {
+        private const val REQ_STARTUP = 10
+        private const val REQ_LOCATION = 11
     }
 }
 
@@ -77,8 +273,10 @@ object Scheduler {
             val name = o.optString("name", "الصلاة")
             if (t <= System.currentTimeMillis()) continue
             val intent = Intent(context, AdhanReceiver::class.java).putExtra("name", name)
-            val pi = PendingIntent.getBroadcast(context, (t / 1000).toInt(), intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val pi = PendingIntent.getBroadcast(
+                context, (t / 1000).toInt(), intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
             try {
                 if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
