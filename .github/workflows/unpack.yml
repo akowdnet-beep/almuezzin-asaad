@@ -1,0 +1,32 @@
+name: Unpack update
+on:
+  workflow_dispatch:
+  push:
+    paths: ['almuezzin-asaad.zip']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract stripping root folder and keep improved build.yml
+        run: |
+          set -e
+          cp .github/workflows/build.yml /tmp/build.yml.keep
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q -o almuezzin-asaad.zip -d /tmp/pkg
+          find /tmp/pkg -maxdepth 3 -print | head -n 200
+          count=$(find /tmp/pkg -mindepth 1 -maxdepth 1 | wc -l)
+          src=/tmp/pkg
+          if [ "$count" -eq 1 ]; then only=$(find /tmp/pkg -mindepth 1 -maxdepth 1); if [ -d "$only" ]; then src="$only"; fi; fi
+          echo "Source root: $src"
+          cp -a "$src"/. ./
+          mkdir -p .github/workflows
+          cp /tmp/build.yml.keep .github/workflows/build.yml
+          rm -f almuezzin-asaad.zip .github/workflows/unpack.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update almuezzin-asaad from package, keep improved build.yml"; git push; fi
