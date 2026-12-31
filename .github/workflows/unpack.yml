@@ -7,24 +7,70 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack app
+      - name: Unpack app and integrate photo
         run: |
           set -eux
           mkdir -p /tmp/unpacked
           unzip -q almuezzin-asaad.zip -d /tmp/unpacked
-          find /tmp/unpacked -maxdepth 3 -print | head -n 300
           entries=(/tmp/unpacked/*)
           if [ ${#entries[@]} -eq 1 ] && [ -d "${entries[0]}" ]; then src="${entries[0]}"; else src=/tmp/unpacked; fi
-          if [ ! -f "$src/index.html" ]; then found=$(find /tmp/unpacked -name index.html | head -n 1); if [ -n "$found" ]; then src=$(dirname "$found"); fi; fi
+          if [ ! -f "$src/index.html" ]; then found=$(find /tmp/unpacked -name index.html | head -n 1); src=$(dirname "$found"); fi
           echo "SRC=$src"
           cp -a "$src"/. .
-          rm -f almuezzin-asaad.zip .github/workflows/unpack.yml
+          echo "===BUILD.YML==="
+          cat .github/workflows/build.yml || true
+          echo "===INDEX HEAD==="
+          head -n 60 index.html || true
+          echo "===MANIFEST==="
+          cat android/app/src/main/AndroidManifest.xml || true
+          echo "===ICON XML==="
+          cat android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml || true
+          cat android/app/src/main/res/values/ic_launcher_background.xml || true
+          rm -f almuezzin-asaad.zip .github/workflows/build.yml
+          mv -f Picsart_25-07-03_19-47-43-661_34_hfo5.png muezzin-asaad.png
+          python3 -c "import PIL" || python3 -m pip install -q pillow
+          python3 <<'PY'
+          from PIL import Image
+          import os, re, shutil
+          im = Image.open('muezzin-asaad.png').convert('RGBA')
+          print('photo size', im.size)
+          def padded(size, scale, out):
+              canvas = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+              thumb = im.copy()
+              limit = int(size * scale)
+              thumb.thumbnail((limit, limit), Image.LANCZOS)
+              canvas.paste(thumb, ((size - thumb.width)//2, (size - thumb.height)//2), thumb)
+              os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
+              canvas.save(out)
+              print(out, canvas.size, 'photo', thumb.size)
+          padded(1024, 1.0, 'icon-1024.png')
+          padded(512, 1.0, 'icon-512.png')
+          padded(192, 1.0, 'icon-192.png')
+          padded(1024, 0.66, 'android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png')
+          old = 'android/app/src/main/res/drawable/ic_launcher_foreground.xml'
+          if os.path.exists(old): os.remove(old)
+          assets = 'android/app/src/main/assets'
+          if os.path.isdir(assets):
+              shutil.copyfile('muezzin-asaad.png', assets + '/muezzin-asaad.png')
+              shutil.copyfile('icon-512.png', assets + '/icon-512.png')
+          figure = '<figure style="text-align:center;margin:16px auto"><img src="muezzin-asaad.png" alt="المؤذن اسعد السر رحمه الله" style="width:min(320px,80vw);height:auto;object-fit:contain;border-radius:16px"><figcaption>المؤذن اسعد السر رحمه الله</figcaption></figure>'
+          for path in ['index.html', assets + '/index.html']:
+              if not os.path.exists(path): continue
+              html = open(path, encoding='utf-8').read()
+              if 'muezzin-asaad.png' not in html:
+                  html = html.replace('</head>', '<link rel="icon" type="image/png" href="icon-512.png"><link rel="apple-touch-icon" href="icon-512.png"></head>', 1)
+                  html = re.sub(r'(<body[^>]*>)', r'\1' + figure, html, count=1, flags=re.I)
+                  open(path, 'w', encoding='utf-8').write(html)
+              print(path, 'photo integrated')
+          PY
           ls -la
           test -f index.html
+          test -f muezzin-asaad.png
       - name: Commit unpacked app
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Unpack almuezzin-asaad app" || exit 0
+          git status --short
+          git commit -m "Unpack almuezzin-asaad app with muezzin photo" || exit 0
           git push
