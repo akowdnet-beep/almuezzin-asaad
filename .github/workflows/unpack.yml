@@ -1,0 +1,26 @@
+name: Unpack package
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and replace repository files
+        run: |
+          set -e
+          rm -rf /tmp/pkg
+          mkdir -p /tmp/pkg
+          unzip -q almuezzin-asaad.zip -d /tmp/pkg
+          ls -la /tmp/pkg
+          ls -la /tmp/pkg/almuezzin-asaad
+          rsync -a --delete --exclude '.git' /tmp/pkg/almuezzin-asaad/ ./
+          ls -la
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Release v1.1.0 with admin studio"
+          git push
