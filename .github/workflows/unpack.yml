@@ -14,9 +14,11 @@ jobs:
           rm -rf /tmp/pkg
           mkdir -p /tmp/pkg
           unzip -q almuezzin-asaad.zip -d /tmp/pkg
-          ls -la /tmp/pkg
           ls -la /tmp/pkg/almuezzin-asaad
-          rsync -a --delete --exclude '.git' /tmp/pkg/almuezzin-asaad/ ./
+          echo '===PACKAGE_BUILD_YML_BEGIN==='
+          cat /tmp/pkg/almuezzin-asaad/.github/workflows/build.yml
+          echo '===PACKAGE_BUILD_YML_END==='
+          rsync -a --delete --exclude '.git' --exclude '.github' /tmp/pkg/almuezzin-asaad/ ./
           ls -la
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
