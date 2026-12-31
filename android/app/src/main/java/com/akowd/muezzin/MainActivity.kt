@@ -20,6 +20,8 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.webkit.GeolocationPermissions
@@ -60,7 +62,15 @@ class MainActivity : Activity() {
                     // Bars stay transparent; the root behind them carries
                     // the theme colour, and insets padding keeps the page
                     // itself clear of the status/navigation bars.
-                    if (::root.isInitialized) root.setBackgroundColor(Color.parseColor(hex))
+                    val barColor = Color.parseColor(hex)
+                    if (::root.isInitialized) root.setBackgroundColor(barColor)
+                    // Bottom phone-control bar gets exactly the top bar colour.
+                    window.statusBarColor = barColor
+                    window.navigationBarColor = barColor
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        window.isStatusBarContrastEnforced = false
+                        window.isNavigationBarContrastEnforced = false
+                    }
                     val ctrl = WindowInsetsControllerCompat(window, window.decorView)
                     ctrl.isAppearanceLightStatusBars = lightBars
                     ctrl.isAppearanceLightNavigationBars = lightBars
@@ -91,8 +101,12 @@ class MainActivity : Activity() {
         // not delivered to this WebView. Take the real system-bar insets
         // natively and pad the root, so nothing overlaps the top bar.
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
+        window.statusBarColor = Color.parseColor("#f8f2e2")
+        window.navigationBarColor = Color.parseColor("#f8f2e2")
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
         val ctrl = WindowInsetsControllerCompat(window, window.decorView)
         ctrl.isAppearanceLightStatusBars = true
         ctrl.isAppearanceLightNavigationBars = true
@@ -152,6 +166,15 @@ class MainActivity : Activity() {
         }
         setContentView(root)
         ViewCompat.requestApplyInsets(root)
+        // Predictive back (Android 13+): route the phone back button to the
+        // page so it closes open sheets/popups one by one instead of
+        // leaving the app with a page still open.
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                OnBackInvokedCallback { handleBackPress() }
+            )
+        }
         web.loadUrl("file:///android_asset/index.html")
 
         // One combined permission request. Separate back-to-back requests
@@ -356,8 +379,20 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else super.onBackPressed()
+        handleBackPress()
+    }
+
+    /** Back closes the topmost open page (popup, then settings) one at a
+     *  time; only with nothing open does it leave the app. */
+    private fun handleBackPress() {
+        if (!::web.isInitialized) { finish(); return }
+        web.evaluateJavascript(
+            "window.handleBack?window.handleBack():false"
+        ) { value ->
+            if (value == null || !value.contains("true")) finish()
+        }
     }
 
     companion object {
