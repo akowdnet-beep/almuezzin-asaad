@@ -240,7 +240,7 @@ body[data-card-style="glass"] .card,body[data-card-style="arch"] .card{backgroun
 /* ===== Bottom navigation + in-app pages ===== */
 :root{--safe-bottom:env(safe-area-inset-bottom,0px);--nav-h:54px;--nav-radius:18px;--nav-label:16px;--nav-icon:20px;--nav-bg:var(--card);--nav-ink:var(--muted);--nav-active:var(--primary)}
 body{padding-bottom:calc(var(--safe-bottom) + var(--nav-h) + 18px)}
-body.nav-hidden{padding-bottom:calc(var(--safe-bottom) + 18px)}
+body.nav-hidden{padding-bottom:calc(var(--safe-bottom) + var(--nav-h) + 18px)}
 .page{display:none}
 .page.active{display:block;animation:pageIn .32s ease both}
 @keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -251,13 +251,13 @@ body.d-reduced .page.active{animation:none}
 .settingsCard{background:linear-gradient(165deg,rgba(255,255,255,.35),transparent 40%),var(--card);border:1px solid var(--border);border-radius:var(--d-card-radius);padding:18px 18px 20px;box-shadow:0 14px 36px var(--shadow);margin-bottom:12px}
 .settingsCard h3{margin:18px 0 4px;font-size:17px;color:var(--primary)}
 .settingsCard h3:first-of-type{margin-top:8px}
-#bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:stretch;gap:4px;max-width:560px;margin:0 auto;height:calc(var(--nav-h) + var(--safe-bottom));padding:4px 8px calc(var(--safe-bottom) + 2px);background:var(--nav-bg);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid rgba(var(--orn-rgb),.45);border-radius:var(--nav-radius) var(--nav-radius) 0 0;box-shadow:0 -8px 26px var(--shadow),0 0 20px rgba(var(--orn-rgb),.14)}
-body.nav-hidden #bottomNav{display:none}
+#bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex!important;visibility:visible;opacity:1;align-items:stretch;gap:4px;max-width:560px;margin:0 auto;height:calc(var(--nav-h) + var(--safe-bottom));padding:4px 8px calc(var(--safe-bottom) + 2px);background:var(--nav-bg);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid rgba(var(--orn-rgb),.45);border-radius:var(--nav-radius) var(--nav-radius) 0 0;box-shadow:0 -8px 26px var(--shadow),0 0 20px rgba(var(--orn-rgb),.14)}
+body.nav-hidden #bottomNav{display:flex!important;visibility:visible;opacity:1}
 body[data-nav-style="solid"] #bottomNav{background:var(--nav-bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 body[data-nav-style="gold"] #bottomNav{background:linear-gradient(180deg,rgba(255,233,168,.75),rgba(201,162,39,.35)),var(--nav-bg);border-top:1.5px solid rgba(201,162,39,.9);box-shadow:0 -8px 26px var(--shadow),0 0 26px rgba(201,162,39,.4)}
 body[data-nav-style="floating"] #bottomNav{left:12px;right:12px;bottom:calc(var(--safe-bottom) + 8px);height:var(--nav-h);padding:5px 8px;border:1px solid rgba(var(--orn-rgb),.5);border-radius:var(--nav-radius);box-shadow:0 14px 34px var(--shadow),0 0 22px rgba(var(--orn-rgb),.2)}
 body[data-nav-style="floating"]{padding-bottom:calc(var(--safe-bottom) + var(--nav-h) + 32px)}
-.navItem{position:relative;flex:1;width:auto;margin:0;padding:3px 3px 5px;background:none;border:none;box-shadow:none;color:var(--nav-ink);display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;border-radius:14px;font-weight:800;overflow:hidden;transition:color .3s ease,transform .3s ease}
+.navItem{position:relative;flex:1;visibility:visible;opacity:1;width:auto;margin:0;padding:3px 3px 5px;background:none;border:none;box-shadow:none;color:var(--nav-ink);display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;border-radius:14px;font-weight:800;overflow:hidden;transition:color .3s ease,transform .3s ease}
 .navItem::before{content:"";position:absolute;inset:1px 3px 2px;border-radius:12px;background:linear-gradient(145deg,rgba(255,233,168,.85),rgba(var(--orn-rgb),.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 14px rgba(var(--orn-rgb),.28);opacity:0;transform:scale(.82);transition:opacity .32s ease,transform .38s cubic-bezier(.2,1.45,.35,1)}
 .navItem::after{content:"";position:absolute;bottom:2px;left:50%;width:0;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--accent),#ffe9a8,var(--accent));box-shadow:0 0 10px rgba(var(--orn-rgb),.75);transform:translateX(-50%);transition:width .38s cubic-bezier(.2,1.3,.35,1)}
 .navItem .navIcon{position:relative;z-index:1;font-size:var(--nav-icon);line-height:1.15;transition:transform .35s cubic-bezier(.2,1.45,.35,1)}
@@ -613,7 +613,15 @@ function showPopup(title,msg){
   document.getElementById('popupMsg').textContent=msg;
   popupOverlay.classList.add('show');pushPage('popup');
 }
-function hidePopup(){popupOverlay.classList.remove('show');dropPage('popup')}
+function hidePopup(){
+  popupOverlay.classList.remove('show');dropPage('popup');
+  /* Battery guidance waits its turn: it appears only after the
+     location notice has been dismissed, never stacked over it. */
+  if(batteryGuidanceWaiting&&!locating){
+    batteryGuidanceWaiting=false;
+    setTimeout(()=>{window.showBatteryGuidance()},350);
+  }
+}
 document.getElementById('popupOk').onclick=hidePopup;
 popupOverlay.onclick=e=>{if(e.target===popupOverlay)hidePopup()};
 /* Battery guidance: shown once only, on first open after install, only after the notification
@@ -621,9 +629,17 @@ popupOverlay.onclick=e=>{if(e.target===popupOverlay)hidePopup()};
    already allowed unrestricted battery use. No links or addresses. */
 const batteryOverlay=document.getElementById('batteryOverlay');
 let batteryGuidanceShown=false;
+let batteryGuidanceWaiting=false;
 function batteryBridge(){return window.AndroidBridge||null}
 window.showBatteryGuidance=function(){
   if(IS_PREVIEW||batteryGuidanceShown)return false;
+  /* Never stack over the location notice (or while locating, when
+     that notice is about to appear): queue behind it instead. The
+     native side treats 'queued' as accepted-but-not-shown yet. */
+  if(popupOverlay.classList.contains('show')||locating){
+    batteryGuidanceWaiting=true;
+    return 'queued';
+  }
   try{if(localStorage.getItem('batteryGuidanceShownOnce'))return false}catch(e){}
   const b=batteryBridge();
   if(!b||!b.isBatteryUnrestricted)return false;
@@ -631,6 +647,8 @@ window.showBatteryGuidance=function(){
   batteryGuidanceShown=true;
   try{localStorage.setItem('batteryGuidanceShownOnce','1')}catch(e){}
   batteryOverlay.classList.add('show');pushPage('batteryPopup');
+  const bb=batteryBridge();
+  if(bb&&bb.batteryGuidanceShown){try{bb.batteryGuidanceShown()}catch(e){}}
   return true;
 };
 function hideBatteryGuidance(){
@@ -1178,7 +1196,10 @@ function mergeDesign(raw){
     };
   });
   const nv=dObj(r.nav);
-  d.nav.show=dBool(nv.show,true);
+  /* The bottom menu is always shown (Abdullah 2027-01-01: it vanished
+     in his screenshot); a saved design can no longer hide it. Icons
+     and labels still follow the admin switches below. */
+  d.nav.show=true;
   d.nav.style=dEnum(nv.style,['glass','solid','gold','floating'],'glass');
   d.nav.bg=dColor(nv.bg);d.nav.ink=dColor(nv.ink);d.nav.active=dColor(nv.active);
   /* Nav colour follows the theme by default. Designs saved before
@@ -1192,7 +1213,10 @@ function mergeDesign(raw){
   d.nav.iconSize=dNum(nv.iconSize,20,14,28);
   d.nav.icons=dBool(nv.icons,true);
   d.nav.labels=dBool(nv.labels,true);
-  try{if(!localStorage.getItem('navIconsRestored127')){d.nav.icons=true;localStorage.setItem('navIconsRestored127','1')}}catch(e){d.nav.icons=true}
+  try{if(!localStorage.getItem('navRestored128')){
+    d.nav.icons=true;d.nav.labels=true;
+    localStorage.setItem('navRestored128','1');
+  }}catch(e){d.nav.icons=true;d.nav.labels=true}
   if(!d.nav.icons&&!d.nav.labels)d.nav.labels=true;
   if(Array.isArray(nv.items)&&nv.items.length){
     d.nav.items=nv.items.slice(0,7).map((rawItem,i)=>{
@@ -1203,6 +1227,17 @@ function mergeDesign(raw){
         order:dNum(it.order,i+1,-99,999),target:target};
     }).sort((a,b)=>a.order-b.order);
   }
+  /* Guarantee a visible menu: fill any missing core label/icon, and
+     if every item was hidden in a saved design, restore them all. */
+  const CORE_NAV_DEFAULTS={adhkar:{label:'الأذكار',icon:'🤲'},
+    times:{label:'أوقات الأذان',icon:'🕌'},settings:{label:'الإعدادات',icon:'⚙️'}};
+  d.nav.items.forEach(it=>{
+    const def=CORE_NAV_DEFAULTS[it.id];
+    if(def){if(!it.label)it.label=def.label;if(!it.icon)it.icon=def.icon}
+    if(!it.label)it.label=it.id;
+    if(!it.icon)it.icon='⭐';
+  });
+  if(!d.nav.items.some(it=>it.show))d.nav.items.forEach(it=>{it.show=true});
   const reserved=['home','adhkar','settings','qibla'];
   const seenPages={};
   d.pages=(Array.isArray(r.pages)?r.pages:[]).slice(0,12).map(rawPage=>{
@@ -1459,7 +1494,7 @@ function renderNav(){
   const nav=document.getElementById('bottomNav');
   if(!nav)return;
   const cfg=design.nav;
-  document.body.classList.toggle('nav-hidden',!cfg.show);
+  document.body.classList.remove('nav-hidden');
   document.body.dataset.navStyle=cfg.style;
   const root=document.documentElement;
   const navH=(cfg.icons&&cfg.labels)
@@ -1480,7 +1515,8 @@ function renderNav(){
   if(navCustom&&cfg.active)root.style.setProperty('--nav-active',cfg.active);
   else root.style.removeProperty('--nav-active');
   nav.innerHTML='';
-  const items=cfg.items.filter(it=>it.show);
+  let items=cfg.items.filter(it=>it.show);
+  if(!items.length)items=DESIGN_DEFAULTS.nav.items;
   items.forEach((it,i)=>{
     const b=document.createElement('button');
     b.className='navItem';b.dataset.target=it.target;b.dataset.navId=it.id;

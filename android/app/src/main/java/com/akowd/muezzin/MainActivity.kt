@@ -109,6 +109,15 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isBatteryUnrestricted(): Boolean = this@MainActivity.isBatteryUnrestricted()
 
+        /** Guidance actually reached the screen (it may first have
+         *  queued behind the location notice): only now is it the
+         *  once-only shown alert. */
+        @JavascriptInterface
+        fun batteryGuidanceShown() {
+            getSharedPreferences("muezzin", Context.MODE_PRIVATE).edit()
+                .putBoolean("battery_guidance_shown_once", true).apply()
+        }
+
         /** User tapped «موافق»: guidance is done forever (shown once
          *  only, on first open after install), so anything held behind
          *  it (exact-alarm settings) may proceed. */
@@ -357,7 +366,12 @@ class MainActivity : Activity() {
         web.evaluateJavascript(
             "window.showBatteryGuidance?window.showBatteryGuidance():false"
         ) { value ->
-            if (value != null && value.contains("true")) {
+            if (value != null && value.contains("queued")) {
+                // Queued behind the location notice in the page: it
+                // will show itself once that notice is dismissed.
+                // Stay pending (exact-alarm settings keep waiting)
+                // and do not mark it shown yet.
+            } else if (value != null && value.contains("true")) {
                 getSharedPreferences("muezzin", Context.MODE_PRIVATE).edit()
                     .putBoolean("battery_guidance_shown_once", true).apply()
                 // Guidance is on screen; it stays pending until the user

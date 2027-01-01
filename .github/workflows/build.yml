@@ -21,10 +21,7 @@ jobs:
      working-directory: android
      run: gradle assembleRelease --stacktrace
    - name: Rename APK
-     run: |
-      APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
-      cp "$APK" muezzin-asaad.apk
-      ls -l muezzin-asaad.apk
+     run: cp android/app/build/outputs/apk/release/app-release.apk muezzin-asaad.apk
    - uses: actions/upload-artifact@v4
      with:
       name: muezzin-asaad-apk
