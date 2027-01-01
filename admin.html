@@ -207,7 +207,7 @@ nav button.on{color:#1a1405;background:linear-gradient(145deg,var(--gold2),var(-
       <div class="group">
         <h2>📄 الصفحات المخصصة</h2>
         <div id="pagesList"></div>
-        <div class="row"><label>زر قائمة تلقائيًا</label>
+        <div class="row"><label>زر قائمة تلقائياً</label>
           <span class="sw"><input type="checkbox" id="autoPageNav" checked><i></i></span></div>
         <button class="add-wide" id="addPage" style="margin-top:8px">➕ إضافة صفحة</button>
       </div>
@@ -300,8 +300,8 @@ const DEFAULTS = {
   motion:{speed:1,reduced:false},
   texts:{title:"المؤذن اسعد",ornament:"✦",
          waqf:"وقفٌ لروح المؤذن اسعد السر رحمه الله",
-         credit:"تم تصميم التطبيق من قبل مؤسسة المثنى للإبداع الرقمي",
-         rights:"جميع الحقوق محفوظة",
+         credit:"تم تصميم التطبيق من قِبل مؤسسة المثنى للإبداع الرقمي",
+         rights:"جميع الحقوق محفوظة © {year}",
          qiblaTitle:"اتجاه القبلة",dhikrTitle:"أذكار بعد الصلاة",
          adhkarTitle:"أذكار الصباح والمساء والنوم",
          announcement:"",announcementOn:false},
@@ -358,6 +358,13 @@ const PRESETS = [
           cards:{style:"glass",radius:28,aurora:true,auroraSpeed:30,auroraOpacity:.45,edge:true,edgeSpeed:20,edgeWidth:2,entrance:"rise",entranceMs:650,opacity:.9,blur:16,shadow:.4,border:1},
           progress:{style:"wave",c1:"#14507e",c2:"#2e9be6",c3:"#bfe3ff",track:"#12283c",glow:0,star:true,starIcon:"☾",intro:true,introMs:1500},
           nav:{followTheme:false,style:"glass",bg:"#0c1e30",ink:"#93b4cc",active:"#5db3e8"},
+          motion:{speed:1,reduced:false}}},
+  {id:"blue",   name:"أزرق ملكي",   dots:["#041a3d","#1a63d8","#b8860b","#eaf2ff"],
+   patch:{colors:{useCustom:true,primary:"#0b3d91",accent:"#d4af37",bg:"#041a3d",card:"#0a2a5e",ink:"#eaf2ff",muted:"#9db9dd"},
+          font:{family:"system"},bg:{pattern:"stars",size:44},
+          cards:{style:"glass",radius:26,aurora:true,auroraSpeed:30,auroraOpacity:.45,edge:true,edgeSpeed:20,edgeWidth:2,entrance:"rise",entranceMs:650,opacity:.92,blur:14,shadow:.4,border:1},
+          progress:{style:"wave",c1:"#0b3d91",c2:"#2e8bf0",c3:"#cfe6ff",track:"#12305e",glow:0,star:true,starIcon:"✦",intro:true,introMs:1500},
+          nav:{followTheme:false,style:"glass",bg:"#0a2a5e",ink:"#9db9dd",active:"#7db8ff"},
           motion:{speed:1,reduced:false}}},
   {id:"rose",   name:"وردي",        dots:["#170a10","#c2557e","#ffd3e2","#fff0f5"],
    patch:{colors:{useCustom:true,primary:"#7e2a4a",accent:"#e58bb0",bg:"#170a10",card:"#26121b",ink:"#fff0f5",muted:"#c49aab"},
@@ -463,7 +470,7 @@ function popup(title,msg,opts={}){
   $("#popTitle").textContent=title;
   $("#popMsg").textContent=msg||"";
   const box=$("#popBtns");box.innerHTML="";
-  (opts.buttons||[{t:"حسنًا",gold:true}]).forEach(b=>{
+  (opts.buttons||[{t:"حسناً",gold:true}]).forEach(b=>{
     const btn=document.createElement("button");
     btn.className="btn"+(b.gold?" gold":"")+(b.danger?" danger":"");
     btn.textContent=b.t;

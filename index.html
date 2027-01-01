@@ -12,6 +12,7 @@ document.documentElement.dataset.theme=_s.night?'night':(_s.theme||'cream');}cat
 :root,[data-theme="cream"]{--bg:#f8f2e2;--card:rgba(255,253,247,.78);--card-solid:#fffdf7;--ink:#23403a;--muted:#7a6a3f;--faint:#8a7a4d;--primary:#0f5c4d;--primary2:#12705c;--accent:#b8860b;--accent2:#a87908;--border:#e2d0a2;--border2:#eee0ba;--input-border:#ddca96;--active:#e9f4ee;--orn-rgb:184,134,11;--shadow:rgba(122,96,40,.13);--btn-shadow:rgba(15,92,77,.25);--overlay:rgba(35,64,58,.42)}
 [data-theme="emerald"]{--bg:#e7f3ec;--card:rgba(250,255,252,.78);--card-solid:#fafffc;--ink:#173d31;--muted:#4d7263;--faint:#5d8272;--primary:#0b6e4f;--primary2:#12936a;--accent:#c19a1f;--accent2:#0b6e4f;--border:#b9dcc9;--border2:#d6ecdf;--input-border:#a9d2bc;--active:#dcf2e6;--orn-rgb:11,110,79;--shadow:rgba(11,110,79,.14);--btn-shadow:rgba(11,110,79,.28);--overlay:rgba(16,61,47,.42)}
 [data-theme="sky"]{--bg:#e8f1f8;--card:rgba(252,254,255,.78);--card-solid:#fcfeff;--ink:#1d3a4d;--muted:#54707f;--faint:#64808f;--primary:#16648c;--primary2:#1f86b8;--accent:#c19a1f;--accent2:#16648c;--border:#bcd7e8;--border2:#d9eaf4;--input-border:#a9cadd;--active:#e0f0f9;--orn-rgb:22,100,140;--shadow:rgba(22,100,140,.14);--btn-shadow:rgba(22,100,140,.28);--overlay:rgba(20,54,74,.42)}
+[data-theme="blue"]{--bg:#d9e7fb;--card:rgba(248,251,255,.82);--card-solid:#f8fbff;--ink:#0f2a52;--muted:#41648f;--faint:#54779e;--primary:#0b3d91;--primary2:#1a63d8;--accent:#b8860b;--accent2:#0b3d91;--border:#a8c4ee;--border2:#c9dcf7;--input-border:#93b6e8;--active:#cfe2fc;--orn-rgb:11,61,145;--shadow:rgba(11,61,145,.16);--btn-shadow:rgba(11,61,145,.32);--overlay:rgba(8,38,92,.45)}
 [data-theme="rose"]{--bg:#f9ecec;--card:rgba(255,251,251,.78);--card-solid:#fffbfb;--ink:#472b31;--muted:#846066;--faint:#947078;--primary:#9c3d54;--primary2:#bd5570;--accent:#b8860b;--accent2:#9c3d54;--border:#ecc9cf;--border2:#f6e0e3;--input-border:#e2b3bc;--active:#f9e4e8;--orn-rgb:156,61,84;--shadow:rgba(156,61,84,.14);--btn-shadow:rgba(156,61,84,.28);--overlay:rgba(71,36,45,.42)}
 [data-theme="lavender"]{--bg:#efeaf8;--card:rgba(253,252,255,.78);--card-solid:#fdfcff;--ink:#342b4d;--muted:#6a5f8a;--faint:#7a6f9a;--primary:#5b4396;--primary2:#7a5fc0;--accent:#b8860b;--accent2:#5b4396;--border:#d5c9ec;--border2:#e7dff6;--input-border:#c4b2e2;--active:#e9e1f9;--orn-rgb:91,67,150;--shadow:rgba(91,67,150,.15);--btn-shadow:rgba(91,67,150,.28);--overlay:rgba(46,36,74,.45)}
 [data-theme="night"]{--bg:#12211f;--card:rgba(24,44,40,.78);--card-solid:#18302b;--ink:#f0e9d6;--muted:#c3b58f;--faint:#a99a76;--primary:#d9b45b;--primary2:#b8860b;--accent:#d9b45b;--accent2:#e8c97a;--border:#36544c;--border2:#2b4740;--input-border:#41635a;--active:#1f443b;--orn-rgb:217,180,91;--shadow:rgba(0,0,0,.35);--btn-shadow:rgba(0,0,0,.4);--overlay:rgba(4,12,10,.62)}
@@ -56,6 +57,11 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 #cityResults button.sel{background:var(--active);color:var(--primary);font-weight:800}
 #cityResults .none{padding:14px;text-align:center;color:var(--muted);font-size:15px;line-height:1.8}
 #searchCount{font-size:13px;color:var(--faint);margin-top:6px;text-align:center}
+.currentCity{margin-top:8px;padding:16px 14px 14px;text-align:center;border:1px solid var(--border);border-radius:18px;background:linear-gradient(165deg,rgba(255,255,255,.35),transparent 45%),var(--card-solid);box-shadow:0 10px 26px var(--shadow)}
+.currentCity .pin{font-size:34px;line-height:1.15}
+.currentCity .ccLabel{font-size:13px;color:var(--muted);margin-top:2px}
+.currentCity .ccName{font-size:22px;font-weight:800;color:var(--primary);margin:2px 0 10px;line-height:1.5}
+.currentCity #gpsBtn{margin:0}
 .themes{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .themeBtn{width:auto;flex:1 1 27%;margin:0;padding:10px 6px;background:var(--card-solid);color:var(--ink);border:2px solid var(--border);box-shadow:none;font-size:14px;font-weight:700;border-radius:14px}
 .themeBtn .dot{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 6px;border:1px solid rgba(0,0,0,.12)}
@@ -145,7 +151,6 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 .remindCtl button{width:auto;margin:0;padding:6px 14px;font-size:15px;border-radius:10px;box-shadow:none}
 .remindCtl button.stop{background:var(--card-solid);color:var(--primary);border:1px solid var(--input-border);font-size:13.5px}
 
-.settingsFooter{margin-top:22px;padding-top:8px;border-top:1px solid var(--border2)}
 /* ===== Design studio config (muezzinDesign) ===== */
 :root{--d-card-radius:20px;--d-card-padding:16px;--d-card-border:1px;--d-card-blur:14px;--d-card-opacity:1;--d-aurora-speed:26s;--d-aurora-opacity:.6;--d-edge-speed:18s;--d-edge-width:2px;--d-scale:1;--d-title-size:36px;--p-height:24px;--p-radius:99px;--p-c1:#12705c;--p-c2:#b8860b;--p-c3:#ffe9a8;--p-track:rgba(184,134,11,.18);--p-flow:3s;--p-flow-dir:normal;--p-glow:0;--p-rgb:184,134,11;--p-label-size:15px;--p-count-size:42px}
 body{font-size:calc(16px*var(--d-scale))}
@@ -303,7 +308,7 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 </div>
 <div class="qiblaInfo" id="qiblaInfo"></div>
 <button id="compassBtn" class="ghost">🧭 تفعيل البوصلة الحية</button>
-<div class="note" id="compassNote">بدون بوصلة: وجّه أعلى هاتفك نحو الشمال، والسهم يشير إلى القبلة.</div>
+<div class="note" id="compassNote">من دون بوصلة: وجّه أعلى هاتفك نحو الشمال، والسهم يشير إلى القبلة.</div>
 </div>
 </div>
 
@@ -321,7 +326,7 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <button id="dhikrReset" class="ghost">من البداية</button>
 <button id="dhikrNext" class="ghost">التالي</button>
 </div>
-<div class="note" style="margin-top:8px">اضغط «سبّح» مع كل ذكر، وينتقل تلقائيًا للذي بعده. السور الثلاث تُقرأ ثلاثًا بعد الفجر والمغرب.</div>
+<div class="note" style="margin-top:8px">اضغط «سبّح» مع كل ذكر، وينتقل تلقائياً للذي بعده. السور الثلاث تُقرأ ثلاثاً بعد الفجر والمغرب.</div>
 </div>
 
 <div class="card" id="adhkarCard" data-card="adhkar">
@@ -341,7 +346,7 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <button id="dhikrReset2" class="ghost">من البداية</button>
 <button id="dhikrNext2" class="ghost">التالي</button>
 </div>
-<div class="note" style="margin-top:8px">تظهر تلقائيًا حسب وقت الصبح والمساء والنوم، ويمكنك التبديل بينها في أي وقت. أوقات التنبيه من الإعدادات.</div>
+<div class="note" style="margin-top:8px">تظهر تلقائياً بحسب وقت الصباح والمساء والنوم، ويمكنك التبديل بينها في أي وقت. وتُضبط أوقات التنبيه من الإعدادات.</div>
 </div>
 
 </section>
@@ -353,13 +358,16 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <div class="settingsCard">
 
 <h3>المدينة والموقع</h3>
-<button id="gpsBtn">📍 موقعي الحالي</button>
+<div class="currentCity">
+<div class="pin" aria-hidden="true">📍</div>
+<div class="ccLabel">المدينة الحالية</div>
+<div class="ccName" id="currentCityName">—</div>
+<button id="gpsBtn">موقعي الحالي</button>
+</div>
 <label for="search">ابحث عن مدينة أو بلد</label>
 <input id="search" type="search" placeholder="اكتب اسم المدينة أو البلد" autocomplete="off">
 <div id="searchCount"></div>
 <div id="cityResults"></div>
-<label for="citySel">المدينة</label>
-<select id="citySel" size="1"></select>
 
 <h3>طريقة الحساب</h3>
 <div class="row">
@@ -383,13 +391,12 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <label>الثيم</label>
 <div class="themes" id="themes"></div>
 <div class="switch"><span>🌙 الوضع الليلي</span><input type="checkbox" id="nightToggle"></div>
-<button id="designStudioBtn" class="ghost">🎨 استوديو التصميم (الإدارة)</button>
 
 <h3>الصوت</h3>
 <div class="soundBox">
 <h4>أذان الأوقات الخمسة</h4>
 <p class="explain">الأذان بصوت المؤذن اسعد السر رحمه الله. شغّل أو أوقف أذان كل صلاة، واجعل التذكير قبل وقتها بالدقائق التي تريدها: زدها أو أنقصها أو أوقف التذكير.</p>
-<button id="testBtn" class="ghost">▶ تشغيل الأذان</button>
+<button id="testBtn" class="ghost">تشغيل الأذان</button>
 <div id="toggles"></div>
 </div>
 <h3>تنبيهات الأذكار</h3>
@@ -398,20 +405,14 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <p class="explain">اتركها على «التوقيت الأساسي» لتأتيك أذكار الصباح مع الفجر والمساء مع المغرب والنوم في العاشرة مساءً، أو اختر «وقت محدد» وحدّد الساعة بنفسك.</p>
 <div id="adhkarSettings"></div>
 </div>
-<div class="note" style="margin-top:10px">الأوقات تُحسب فلكيًا من إحداثيات مدينتك، وقد تختلف دقيقة عن تقويم مسجدك المحلي.</div>
-<div class="footer settingsFooter">
-<div class="orn">✦ ❁ ✦</div>
-<div class="waqf" id="waqfLine2">التطبيق وقفٌ لروح المؤذن اسعد السر رحمه الله</div>
-<div class="credit" id="creditLine2">تم تصميم التطبيق من قبل مؤسسة المثنى للإبداع الرقمي</div>
-<div class="rights" id="rightsLine2">© <span id="year2"></span> — جميع الحقوق محفوظة</div>
-</div>
+<div class="note" style="margin-top:10px">الأوقات تُحسب فلكياً من إحداثيات مدينتك، وقد تختلف دقيقة عن تقويم مسجدك المحلي.</div>
 </section>
 </main>
 <div class="footer" id="mainFooter">
 <div class="orn">✦ ❁ ✦</div>
 <div class="waqf" id="waqfLine">وقفٌ لروح المؤذن اسعد السر رحمه الله</div>
-<div class="credit" id="creditLine">تم تصميم التطبيق من قبل مؤسسة المثنى للإبداع الرقمي</div>
-<div class="rights" id="rightsLine">© <span id="year"></span> — جميع الحقوق محفوظة</div>
+<div class="credit" id="creditLine">تم تصميم التطبيق من قِبل مؤسسة المثنى للإبداع الرقمي</div>
+<div class="rights" id="rightsLine">جميع الحقوق محفوظة © <span id="year"></span></div>
 </div>
 </div>
 
@@ -430,14 +431,14 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <div class="popup" role="dialog" aria-modal="true" aria-labelledby="batteryTitle">
 <div class="batteryIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="17" height="9" rx="2.5"/><path d="M22 11v3"/><path d="M11 9.5 8.8 12.6h2L9.6 15.5" fill="currentColor" stroke="none"/></svg></div>
 <h2 id="batteryTitle">خطوة أخيرة حتى لا يفوتك الأذان</h2>
-<p>إذا لم يؤذّن التطبيق وهو مغلق، فاذهب بنفسك إلى إعدادات البطارية في هاتفك وامنح «المؤذن اسعد» الاستخدام اللا محدود، حتى لا يقتله النظام ويتوقف الأذان.</p>
+<p>إذا لم يؤذّن التطبيق وهو مغلق، فاذهب بنفسك إلى إعدادات البطارية في هاتفك وامنح «المؤذن اسعد» الاستخدام اللامحدود، حتى لا يقتله النظام ويتوقف الأذان.</p>
 <ol class="batterySteps">
 <li>افتح إعدادات هاتفك، ثم التطبيقات، واختر «المؤذن اسعد».</li>
-<li>ادخل إلى البطارية واختر «غير مقيد» أو «السماح بالاستخدام اللا محدود».</li>
+<li>ادخل إلى البطارية واختر «غير مقيد» أو «السماح بالاستخدام اللامحدود».</li>
 <li>قد تختلف أسماء الخيارات وأماكنها من جهاز لجهاز ومن شركة لأخرى.</li>
 </ol>
 <div class="batteryBtns">
-<button id="batteryLater">لاحقًا</button>
+<button id="batteryLater">لاحقاً</button>
 </div>
 </div>
 </div>
@@ -510,10 +511,11 @@ const THEMES=[
  ['cream','الكريمي','#f8f2e2','#0f5c4d'],
  ['emerald','الزمردي','#e7f3ec','#0b6e4f'],
  ['sky','السماوي','#e8f1f8','#16648c'],
+ ['blue','الأزرق','#d9e7fb','#0b3d91'],
  ['rose','الوردي','#f9ecec','#9c3d54'],
  ['lavender','اللافندر','#efeaf8','#5b4396']
 ];
-const BAR_COLORS={cream:'#f8f2e2',emerald:'#e7f3ec',sky:'#e8f1f8',rose:'#f9ecec',lavender:'#efeaf8',night:'#12211f'};
+const BAR_COLORS={cream:'#f8f2e2',emerald:'#e7f3ec',sky:'#e8f1f8',blue:'#d9e7fb',rose:'#f9ecec',lavender:'#efeaf8',night:'#12211f'};
 function applyTheme(){
   const t=state.night?'night':state.theme;
   document.documentElement.dataset.theme=t;
@@ -573,17 +575,10 @@ function matchCities(q){
   scored.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   return scored.map(x=>x[1]);
 }
-const citySel=document.getElementById('citySel'),search=document.getElementById('search');
+const search=document.getElementById('search');
 const cityResults=document.getElementById('cityResults'),searchCount=document.getElementById('searchCount');
-function fillCities(idxs){
-  citySel.innerHTML='';
-  idxs.forEach(i=>{const c=CITIES[i];const o=document.createElement('option');
-    o.value=i;o.textContent=c[0]+'، '+c[1];citySel.appendChild(o)});
-  if(idxs.includes(state.city))citySel.value=state.city;
-}
 function showResults(q){
   const idxs=matchCities(q);
-  fillCities(idxs);
   cityResults.innerHTML='';
   searchCount.textContent=idxs.length?('وجدنا '+idxs.length+' مدينة — اضغط مدينتك لاختيارها'):'';
   if(!idxs.length){
@@ -607,7 +602,6 @@ function selectCity(i){
   state.city=i;state.gps=null;state.manual=true;save();render();showResults(search.value);
 }
 search.oninput=()=>showResults(search.value);
-citySel.onchange=()=>selectCity(+citySel.value);
 document.getElementById('methodSel').value=state.method;
 document.getElementById('asrSel').value=state.asr;
 document.getElementById('methodSel').onchange=e=>{state.method=e.target.value;save();render()};
@@ -652,7 +646,7 @@ const gpsBtn=document.getElementById('gpsBtn');
 let locating=false;
 function setLocating(v){
   locating=v;gpsBtn.disabled=v;
-  gpsBtn.textContent=v?'جارٍ تحديد موقعك…':'📍 موقعي الحالي';
+  gpsBtn.textContent=v?'جارٍ تحديد موقعك…':'موقعي الحالي';
 }
 function nearestCity(lat,lng){
   let best=0,bestKm=1e18;const rad=Math.PI/180;
@@ -677,7 +671,7 @@ function locationOk(lat,lng,nativeCity,nativeCountry){
   save();setLocating(false);
   showPage('home');
   render();showResults(search.value);
-  showPopup('تم تحديد موقعك','مدينتك الآن: '+state.gps.name+'. تُحسب أوقات الصلاة حسب موقعك الحالي، ويؤذَّن في وقتها بصوت المؤذن اسعد السر رحمه الله.');
+  showPopup('تم تحديد موقعك','مدينتك الآن: '+state.gps.name+'. تُحسب أوقات الصلاة بحسب موقعك الحالي، ويؤذَّن في وقتها بصوت المؤذن اسعد السر رحمه الله.');
 }
 function locationFail(msg){
   setLocating(false);
@@ -747,7 +741,7 @@ const toggles=document.getElementById('toggles');
 
 const audio=document.getElementById('adhanAudio');
 const testBtn=document.getElementById('testBtn');
-function setTestBtn(playing){testBtn.textContent=playing?'⏹ إيقاف':'▶ تشغيل الأذان'}
+function setTestBtn(playing){testBtn.textContent=playing?'إيقاف':'تشغيل الأذان'}
 testBtn.onclick=()=>{
   if(audio.paused){audio.currentTime=0;audio.play();setTestBtn(true)}
   else{audio.pause();setTestBtn(false)}
@@ -789,7 +783,7 @@ function hijriLine(p){
     const h=hijriParts(new Date(now.getTime()+i*86400000),p.tz);
     const name=OCCASIONS[h.month+'-'+h.day];
     if(name){
-      occ=i===0?('اليوم: '+name):('المناسبة القادمة: '+name+' — بعد '+(i===1?'يوم واحد':i===2?'يومين':i+' يومًا'));
+      occ=i===0?('اليوم: '+name):('المناسبة القادمة: '+name+' — بعد '+(i===1?'يوم واحد':i===2?'يومين':i+' يوماً'));
       break;
     }
   }
@@ -827,7 +821,7 @@ function onOrient(e){
   else if(e.absolute&&typeof e.alpha==='number')h=(360-e.alpha)%360;
   if(h===null)return;
   compassHeading=h;drawQiblaArrow();
-  document.getElementById('compassNote').textContent='البوصلة الحية تعمل: أدر الهاتف حتى يشير السهم للأعلى نحو القبلة.';
+  document.getElementById('compassNote').textContent='البوصلة الحية تعمل: أدر الهاتف حتى يشير السهم إلى الأعلى نحو القبلة.';
 }
 document.getElementById('compassBtn').onclick=()=>{
   const start=()=>{window.addEventListener('deviceorientationabsolute',onOrient,true);
@@ -858,7 +852,7 @@ function drawDhikr(){
   document.getElementById('dhikrText').textContent=d[0];
   document.getElementById('dhikrCount').textContent=dhikrDone+' / '+d[1];
   document.getElementById('dhikrProg').textContent='الذكر '+(dhikrIdx+1)+' من '+ADHKAR.length;
-  document.getElementById('dhikrTap').textContent=dhikrIdx===ADHKAR.length-1&&dhikrDone>=d[1]?'تقبل الله 🤲':'سبّح';
+  document.getElementById('dhikrTap').textContent=dhikrIdx===ADHKAR.length-1&&dhikrDone>=d[1]?'تقبّل الله 🤲':'سبّح';
 }
 document.getElementById('dhikrTap').onclick=()=>{
   const d=ADHKAR[dhikrIdx];
@@ -919,7 +913,7 @@ function drawAdhkar(){
   document.getElementById('dhikrText2').textContent=d[0];
   document.getElementById('dhikrCount2').textContent=adhkarDone+' / '+d[1];
   document.getElementById('dhikrProg2').textContent='الذكر '+(adhkarIdx+1)+' من '+set.list.length;
-  document.getElementById('dhikrTap2').textContent=adhkarIdx===set.list.length-1&&adhkarDone>=d[1]?'تقبل الله 🤲':'سبّح';
+  document.getElementById('dhikrTap2').textContent=adhkarIdx===set.list.length-1&&adhkarDone>=d[1]?'تقبّل الله 🤲':'سبّح';
 }
 function openAdhkarSet(kind,scroll){
   if(!ADHKAR_SETS[kind])return;
@@ -983,6 +977,7 @@ function computeFor(y,mo,d){
 function render(){
   const p=place(),n=nowInZone(p.tz);
   document.getElementById('locName').textContent=p.name;
+  const cc=document.getElementById('currentCityName');if(cc)cc.textContent=p.name;
   const hijri=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{timeZone:p.tz,day:'numeric',month:'long',year:'numeric'}).format(new Date());
   const greg=new Intl.DateTimeFormat('ar',{timeZone:p.tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
   document.getElementById('dateLine').textContent=greg;
@@ -1303,7 +1298,7 @@ function buildCustomCard(it){
     const draw=()=>{cnt.textContent=String(st.count);
       fill.style.width=Math.min(100,st.count/goal*100)+'%';
       btn.textContent=st.count>=goal?'تم ✓ — اضغط للبدء من جديد':'سبّح';
-      gl.textContent=st.count>=goal?'أتممت الهدف، تقبل الله':'الهدف: '+goal};
+      gl.textContent=st.count>=goal?'أتممت الهدف، تقبّل الله':'الهدف: '+goal};
     btn.onclick=()=>{if(st.count>=goal)st.count=0;else st.count++;
       try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
       draw()};
@@ -1583,13 +1578,12 @@ function applyDesign(raw){
   document.title=t.title||'المؤذن اسعد';
   setText('topOrn',t.ornament,'✦ ❁ ✦');
   setText('waqfLine',t.waqf,'وقفٌ لروح المؤذن اسعد السر رحمه الله');
-  setText('waqfLine2',t.waqf,'التطبيق وقفٌ لروح المؤذن اسعد السر رحمه الله');
-  setText('creditLine',t.credit,'تم تصميم التطبيق من قبل مؤسسة المثنى للإبداع الرقمي');
-  setText('creditLine2',t.credit,'تم تصميم التطبيق من قبل مؤسسة المثنى للإبداع الرقمي');
-  const rights=t.rights?t.rights.replace(/\{year\}/g,String(year))
-    :('© '+year+' — جميع الحقوق محفوظة');
+  setText('creditLine',t.credit,'تم تصميم التطبيق من قِبل مؤسسة المثنى للإبداع الرقمي');
+  let rights=t.rights?t.rights.replace(/\{year\}/g,String(year))
+    :('جميع الحقوق محفوظة © '+year);
+  rights=rights.replace(/^©\s*\d{4}\s*[—-]\s*/,'').trim();
+  if(!/\d{4}/.test(rights))rights=rights+' © '+year;
   setText('rightsLine',rights,rights);
-  setText('rightsLine2',rights,rights);
   setText('qiblaTitle',t.qiblaTitle,'🕋 اتجاه القبلة');
   setText('dhikrTitle',t.dhikrTitle,'🤲 أذكار بعد الصلاة');
   setText('adhkarTitle',t.adhkarTitle,'🌿 أذكار الصباح والمساء والنوم');
@@ -1651,7 +1645,6 @@ setInterval(()=>{
 document.getElementById('year').textContent=new Date().getFullYear();document.getElementById('year2').textContent=new Date().getFullYear();
 applyTheme();
 loadDesign();
-document.getElementById('designStudioBtn').onclick=()=>{location.href='admin.html'};
 showResults('');
 render();
 autoLocateOnStart();
