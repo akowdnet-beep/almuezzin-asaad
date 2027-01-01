@@ -46,7 +46,6 @@ class MainActivity : Activity() {
     private var pendingExactAlarm = false
     private var batteryGuidancePending = false
     private var batteryGuidanceQueued = false
-    private var batterySettingsOpened = false
     private var batteryGuidanceAttempts = 0
     // Bottom system-bar inset (dp), remembered natively: the insets
     // callback usually fires before the page exists, so injecting
@@ -109,13 +108,6 @@ class MainActivity : Activity() {
          *  without restrictions, so no guidance is ever shown. */
         @JavascriptInterface
         fun isBatteryUnrestricted(): Boolean = this@MainActivity.isBatteryUnrestricted()
-
-        /** Clear button in the in-app guidance: open this app's battery
-         *  settings directly (no address is ever shown to the user). */
-        @JavascriptInterface
-        fun openBatterySettings() {
-            runOnUiThread { this@MainActivity.openBatterySettings() }
-        }
 
         /** User tapped «لاحقًا»: guidance is done for this opening, so
          *  anything held behind it (exact-alarm settings) may proceed. */
@@ -360,7 +352,9 @@ class MainActivity : Activity() {
         ) { value ->
             if (value != null && value.contains("true")) {
                 // Guidance is on screen; it stays pending until the user
-                // taps «فتح إعدادات البطارية» or «لاحقًا».
+                // taps «لاحقًا». It is an alert only — no settings button,
+                // because opening settings from here triggered the exit
+                // confirmation instead on the user's phone.
             } else if (batteryGuidanceAttempts < 12) {
                 // Page not ready yet; keep trying briefly.
                 handler.postDelayed({ tryShowBatteryGuidance() }, 700)
@@ -371,32 +365,9 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun openBatterySettings() {
-        batterySettingsOpened = true
-        try {
-            startActivity(Intent(
-                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                Uri.parse("package:$packageName")))
-        } catch (e: Exception) {
-            try {
-                startActivity(Intent(
-                    Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-            } catch (e2: Exception) {
-                try {
-                    startActivity(Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:$packageName")))
-                } catch (e3: Exception) {
-                    batterySettingsOpened = false
-                    finishBatteryGuidance()
-                }
-            }
-        }
-    }
 
     private fun finishBatteryGuidance() {
         batteryGuidancePending = false
-        batterySettingsOpened = false
         releaseExactAlarm()
     }
 
@@ -406,11 +377,10 @@ class MainActivity : Activity() {
         // the insets so the bottom menu re-seats above the buttons.
         if (::root.isInitialized) ViewCompat.requestApplyInsets(root)
         applySafeBottom()
-        // Back from the battery settings the guidance opened (or the
-        // exemption was granted some other way): close the guidance for
-        // this opening instead of showing it again.
-        if (batterySettingsOpened ||
-            (batteryGuidancePending && isBatteryUnrestricted())) {
+        // The exemption was granted while away (the user followed the
+        // alert into their phone's battery settings): close the
+        // guidance for this opening instead of showing it again.
+        if (batteryGuidancePending && isBatteryUnrestricted()) {
             handler.postDelayed({
                 if (::web.isInitialized) {
                     web.evaluateJavascript(

@@ -50,11 +50,6 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 .footer .credit{font-size:14px}
 .footer .rights{font-size:13px;color:var(--faint)}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-.sheetHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.sheetHead h2{margin:0;font-size:23px;color:var(--primary)}
-#settingsClose{width:40px;height:40px;margin:0;padding:0;border-radius:50%;background:var(--card-solid);color:var(--primary);border:1px solid var(--border);box-shadow:none;font-size:19px;line-height:1}
-.sheet h3{margin:18px 0 4px;font-size:17px;color:var(--primary)}
-.sheet h3:first-of-type{margin-top:8px}
 #cityResults{margin-top:8px;border:1px solid var(--border2);border-radius:14px;overflow-y:auto;max-height:240px;background:var(--card-solid)}
 #cityResults button{margin:0;padding:12px 14px;border-radius:0;background:none;color:var(--ink);box-shadow:none;font-size:16px;font-weight:600;text-align:right;border-bottom:1px solid var(--border2)}
 #cityResults button:last-child{border-bottom:none}
@@ -354,8 +349,8 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <div class="pageHead"><div class="phIcon">🕋</div><h2>اتجاه القبلة</h2></div>
 </section>
 <section class="page" data-page="settings" id="page-settings">
+<div class="pageHead"><div class="phIcon">⚙️</div><h2>الإعدادات</h2></div>
 <div class="settingsCard">
-<div class="sheetHead"><h2>الإعدادات</h2><button id="settingsClose" aria-label="رجوع">✕</button></div>
 
 <h3>المدينة والموقع</h3>
 <button id="gpsBtn">📍 موقعي الحالي</button>
@@ -435,15 +430,14 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <div class="popup" role="dialog" aria-modal="true" aria-labelledby="batteryTitle">
 <div class="batteryIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="17" height="9" rx="2.5"/><path d="M22 11v3"/><path d="M11 9.5 8.8 12.6h2L9.6 15.5" fill="currentColor" stroke="none"/></svg></div>
 <h2 id="batteryTitle">خطوة أخيرة حتى لا يفوتك الأذان</h2>
-<p>اسمح للتطبيق باستخدام البطارية دون قيود، حتى لا يقتله النظام وهو مغلق ويتوقف الأذان.</p>
+<p>إذا لم يؤذّن التطبيق وهو مغلق، فاذهب بنفسك إلى إعدادات البطارية في هاتفك وامنح «المؤذن اسعد» الاستخدام اللا محدود، حتى لا يقتله النظام ويتوقف الأذان.</p>
 <ol class="batterySteps">
-<li>اضغط زر «فتح إعدادات البطارية» في الأسفل.</li>
-<li>اختر «غير مقيد» أو «السماح بالاستخدام اللا محدود» — وقد يظهر باسم «عدم التحسين».</li>
-<li>ارجع إلى التطبيق، وسيؤذّن في وقته وهو مغلق بإذن الله.</li>
+<li>افتح إعدادات هاتفك، ثم التطبيقات، واختر «المؤذن اسعد».</li>
+<li>ادخل إلى البطارية واختر «غير مقيد» أو «السماح بالاستخدام اللا محدود».</li>
+<li>قد تختلف أسماء الخيارات وأماكنها من جهاز لجهاز ومن شركة لأخرى.</li>
 </ol>
 <div class="batteryBtns">
-<button id="batteryOpen">فتح إعدادات البطارية</button>
-<button id="batteryLater" class="ghost">لاحقًا</button>
+<button id="batteryLater">لاحقًا</button>
 </div>
 </div>
 </div>
@@ -539,7 +533,7 @@ THEMES.forEach(([id,name,bg,main])=>{
 });
 document.getElementById('nightToggle').onchange=e=>{state.night=e.target.checked;save();applyTheme()};
 
-/* ===== Settings sheet ===== */
+/* ===== Settings page (full page like Adhkar / Adhan times) ===== */
 /* Open pages stack: the phone back button closes them one by one,
    topmost first; with none open it leaves the app. */
 const pageStack=[];
@@ -554,8 +548,6 @@ window.handleBack=function(){
   return false;
 };
 function openSettings(){showPage('settings');showResults(search.value)}
-function closeSettings(){showPage('home')}
-document.getElementById('settingsClose').onclick=()=>goBackPage();
 
 /* ===== City search: forgiving Arabic matching, visible results ===== */
 function norm(s){
@@ -656,11 +648,6 @@ function batteryLater(){
 }
 document.getElementById('batteryLater').onclick=batteryLater;
 batteryOverlay.onclick=e=>{if(e.target===batteryOverlay)batteryLater()};
-document.getElementById('batteryOpen').onclick=()=>{
-  hideBatteryGuidance();
-  const b=batteryBridge();
-  if(b&&b.openBatterySettings){try{b.openBatterySettings()}catch(e){}}
-};
 const gpsBtn=document.getElementById('gpsBtn');
 let locating=false;
 function setLocating(v){
@@ -688,7 +675,7 @@ function locationOk(lat,lng,nativeCity,nativeCountry){
   state.gps={lat:lat,lng:lng,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
     name:cityName+'، '+countryName,city:near.index};
   save();setLocating(false);
-  closeSettings();
+  showPage('home');
   render();showResults(search.value);
   showPopup('تم تحديد موقعك','مدينتك الآن: '+state.gps.name+'. تُحسب أوقات الصلاة حسب موقعك الحالي، ويؤذَّن في وقتها بصوت المؤذن اسعد السر رحمه الله.');
 }
@@ -1086,7 +1073,7 @@ const DESIGN_DEFAULTS={
   sections:{hero:{show:true,order:1,page:'home'},times:{show:true,order:2,page:'home'},
     qibla:{show:true,order:3,page:'home'},dhikr:{show:true,order:4,page:'adhkar'},
     adhkar:{show:true,order:5,page:'adhkar'}},
-  nav:{show:true,style:'glass',bg:'',ink:'',active:'',height:54,radius:18,
+  nav:{show:true,style:'glass',followTheme:true,bg:'',ink:'',active:'',height:54,radius:18,
     labelSize:16,labels:true,icons:false,iconSize:20,items:[
     {id:'adhkar',label:'الأذكار',icon:'🤲',show:true,order:1,target:'adhkar'},
     {id:'times',label:'أوقات الأذان',icon:'🕌',show:true,order:2,target:'home'},
@@ -1197,6 +1184,11 @@ function mergeDesign(raw){
   d.nav.show=dBool(nv.show,true);
   d.nav.style=dEnum(nv.style,['glass','solid','gold','floating'],'glass');
   d.nav.bg=dColor(nv.bg);d.nav.ink=dColor(nv.ink);d.nav.active=dColor(nv.active);
+  /* Nav colour follows the theme by default. Designs saved before
+     v1.2.0 have no followTheme flag and carry the old black admin
+     default (#14120d/#a89f8d/#d4af37) even on the light cream theme,
+     so they migrate to theme-following; admin can switch it off. */
+  d.nav.followTheme=dBool(nv.followTheme,true);
   d.nav.height=dNum(nv.height,54,44,60);
   d.nav.radius=dNum(nv.radius,18,0,40);
   d.nav.labelSize=dNum(nv.labelSize,16,12,20);
@@ -1478,11 +1470,16 @@ function renderNav(){
   root.style.setProperty('--nav-radius',cfg.radius+'px');
   root.style.setProperty('--nav-label',cfg.labelSize+'px');
   root.style.setProperty('--nav-icon',cfg.iconSize+'px');
-  if(cfg.bg)root.style.setProperty('--nav-bg',cfg.bg);
+  /* Theme-following (default): --nav-bg/--nav-ink/--nav-active fall
+     back to the theme's --card/--muted/--primary, so the menu is
+     light on light themes and dark/gold on night. Only an explicit
+     admin switch-off applies the custom nav colours. */
+  const navCustom=cfg.followTheme===false;
+  if(navCustom&&cfg.bg)root.style.setProperty('--nav-bg',cfg.bg);
   else root.style.removeProperty('--nav-bg');
-  if(cfg.ink)root.style.setProperty('--nav-ink',cfg.ink);
+  if(navCustom&&cfg.ink)root.style.setProperty('--nav-ink',cfg.ink);
   else root.style.removeProperty('--nav-ink');
-  if(cfg.active)root.style.setProperty('--nav-active',cfg.active);
+  if(navCustom&&cfg.active)root.style.setProperty('--nav-active',cfg.active);
   else root.style.removeProperty('--nav-active');
   nav.innerHTML='';
   const items=cfg.items.filter(it=>it.show);
