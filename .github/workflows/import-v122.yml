@@ -1,4 +1,4 @@
-name: Import v1.2.5
+name: Import v1.2.6
 on:
   workflow_dispatch:
 permissions:
@@ -11,10 +11,10 @@ jobs:
       - name: Unpack and replace
         run: |
           set -eux
-          test -f almuezzin-asaad-v1.2.5.zip
+          test -f almuezzin-asaad-v1.2.6.zip
           rm -rf /tmp/pkg
           mkdir -p /tmp/pkg
-          unzip -q almuezzin-asaad-v1.2.5.zip -d /tmp/pkg
+          unzip -q almuezzin-asaad-v1.2.6.zip -d /tmp/pkg
           ls -la /tmp/pkg
           test -f /tmp/pkg/index.html
           test -f /tmp/pkg/admin.html
@@ -26,15 +26,15 @@ jobs:
           cp /tmp/pkg/README.md README.md
           rm -rf android
           cp -a /tmp/pkg/android android
-          cp /tmp/pkg/.github/workflows/build.yml build-yml-v125.txt
-          rm -f almuezzin-asaad-v1.2.5.zip almuezzin-asaad-v1.2.4.zip almuezzin-asaad-v1.2.3.zip almuezzin-asaad-v1.2.2.zip
+          cp /tmp/pkg/.github/workflows/build.yml build-yml-v126.txt
+          rm -f almuezzin-asaad-v1.2.6.zip almuezzin-asaad-v1.2.5.zip almuezzin-asaad-v1.2.4.zip almuezzin-asaad-v1.2.3.zip almuezzin-asaad-v1.2.2.zip
           rm -f .github/workflows/import-v122.yml
           rm -f BROWSER-STEPS.md
-          grep -RInE 'versionName|versionCode|1.2.5' android index.html README.md | head -n 80 || true
+          grep -RInE 'versionName|versionCode|1.2.6' android index.html README.md | head -n 80 || true
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
           git status --short
           git diff --cached --stat
-          git commit -m 'Release v1.2.5 (26) [skip ci]'
+          git commit -m 'Release v1.2.6 (27) [skip ci]'
           git push
