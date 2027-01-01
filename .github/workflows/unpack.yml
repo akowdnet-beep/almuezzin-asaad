@@ -1,0 +1,34 @@
+name: Unpack v1.1.7
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack package
+        run: |
+          set -e
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -o almuezzin-asaad-v1.1.7.zip -d /tmp/pkg
+          test -f /tmp/pkg/index.html
+          test -f /tmp/pkg/admin.html
+          test -f /tmp/pkg/README.md
+          test -f /tmp/pkg/adhan.mp3
+          test -d /tmp/pkg/android
+          test -f /tmp/pkg/.github/workflows/build.yml
+          grep -R "1.1.7" /tmp/pkg/android
+          cp /tmp/pkg/index.html /tmp/pkg/admin.html /tmp/pkg/README.md /tmp/pkg/adhan.mp3 .
+          rm -rf android
+          cp -r /tmp/pkg/android android
+          mkdir -p .github/workflows
+          cp /tmp/pkg/.github/workflows/build.yml .github/workflows/build.yml
+          rm -f almuezzin-asaad-v1.1.7.zip .github/workflows/unpack.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "almuezzin-asaad v1.1.7"
+          git push
