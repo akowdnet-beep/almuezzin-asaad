@@ -447,6 +447,8 @@ function ensureNavPages(){
     if(!cfg.sections[k]) cfg.sections[k]=clone(DEFAULTS.sections[k]);
     if(!validPage(cfg.sections[k].page)) cfg.sections[k].page=DEFAULTS.sections[k].page;
   }
+  /* Core sections can never be hidden or moved off home. */
+  ["hero","times"].forEach(k=>{cfg.sections[k].show=true;cfg.sections[k].page="home"});
   cfg.custom.forEach(c=>{if(!validPage(c.page)) c.page="home"});
 }
 ensureNavPages();
