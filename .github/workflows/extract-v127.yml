@@ -28,9 +28,10 @@ jobs:
           cp /tmp/pkg/README.md README.md
           rm -rf android
           cp -r /tmp/pkg/android android
-          if [ -f /tmp/pkg/.github/workflows/build.yml ]; then cp /tmp/pkg/.github/workflows/build.yml .github/workflows/build.yml; elif [ -f /tmp/pkg/build.yml ]; then cp /tmp/pkg/build.yml .github/workflows/build.yml; else echo "build.yml not found in package"; exit 1; fi
-          grep -R "1.2.7" index.html README.md .github/workflows/build.yml android || true
-          rm -f almuezzin-asaad-v1.2.7.zip .github/workflows/extract-v127.yml
+          if [ -f /tmp/pkg/.github/workflows/build.yml ]; then cp /tmp/pkg/.github/workflows/build.yml build-v127.txt; elif [ -f /tmp/pkg/build.yml ]; then cp /tmp/pkg/build.yml build-v127.txt; else echo "build.yml not found in package"; exit 1; fi
+          diff -u .github/workflows/build.yml build-v127.txt || true
+          grep -R "1.2.7" index.html README.md build-v127.txt android || true
+          rm -f almuezzin-asaad-v1.2.7.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
