@@ -52,8 +52,8 @@ header .sp{flex:1}
    wide) and scales it down whole, so it shows exactly as on a phone
    top-to-bottom — bottom menu included, labels never overlapping —
    instead of reflowing the app into a narrow 210px viewport. */
-.phone .screen{position:relative;width:100%;height:min(46dvh,460px);min-height:300px;border-radius:24px;overflow:hidden;background:#000;direction:ltr;transition:height .3s}
-.phone iframe{position:absolute;top:0;left:0;display:block;width:390px;height:844px;border:0;background:#000;transform-origin:top left}
+.phone .screen{position:relative;width:100%;height:min(46dvh,460px);min-height:300px;border-radius:24px;overflow:hidden;background:#e8f0fa;direction:ltr;transition:height .3s}
+.phone iframe{position:absolute;top:0;left:0;display:block;width:390px;height:844px;border:0;background:#e8f0fa;transform-origin:top left}
 .phone.wide .screen{height:min(calc(100dvh - 230px),640px)}
 .phone.mini{width:min(150px,44vw)}
 .phone.mini .screen{height:min(32dvh,320px);min-height:220px}
@@ -195,7 +195,7 @@ nav button.on{color:#1a1405;background:linear-gradient(145deg,var(--gold2),var(-
     <section class="panel on" data-panel="cards">
       <div class="group">
         <h2>🃏 البطاقات</h2>
-        <div id="cardsList"></div>
+        <div id="cardsList"><div class="placeEmpty">جارٍ فتح الإدارة…</div></div>
       </div>
       <div class="group">
         <h2>➕ إضافة بطاقة</h2>
@@ -455,8 +455,16 @@ const newId=()=>"c"+(++uid).toString(36);
 let cfg=clone(DEFAULTS);
 try{
   const saved=localStorage.getItem("muezzinDesign");
-  if(saved) cfg=deepMerge(DEFAULTS,JSON.parse(saved));
-}catch(e){}
+  if(saved){
+    const parsed=JSON.parse(saved);
+    /* A corrupt/non-object saved design must never blank the admin. */
+    if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))
+      cfg=deepMerge(DEFAULTS,parsed);
+  }
+}catch(e){cfg=clone(DEFAULTS)}
+if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)) cfg=clone(DEFAULTS);
+if(!cfg.sections||typeof cfg.sections!=="object"||Array.isArray(cfg.sections))
+  cfg.sections=clone(DEFAULTS.sections);
 if(!Array.isArray(cfg.custom)) cfg.custom=[];
 const BASE_PAGES=[["home","أوقات الأذان"],["adhkar","الأذكار"],["settings","الإعدادات"],["qibla","القبلة"]];
 const CORE_NAV=["adhkar","times","settings"];
@@ -818,7 +826,11 @@ function renderAdd(){
   $("#addGrid").innerHTML=Object.keys(TYPE_META).map(t=>
     `<button class="add-btn" data-add="${t}"><span>${TYPE_META[t].icon}</span>${TYPE_META[t].name}</button>`).join("");
 }
-function renderAll(){renderCards();renderNav();renderBar();renderColors();renderMotion();renderTexts();renderPresets();renderPlaces()}
+function renderAll(){
+  /* One failing section must never leave the whole admin black/empty. */
+  [renderCards,renderNav,renderBar,renderColors,renderMotion,renderTexts,renderPresets,renderPlaces]
+    .forEach(fn=>{try{fn()}catch(e){}});
+}
 
 /* ================= أحداث عامة ================= */
 document.addEventListener("input",e=>{
@@ -1007,7 +1019,8 @@ function fitPreview(){
   preview.style.height=(h/scale)+"px";
   preview.style.transform="scale("+scale+")";
 }
-new ResizeObserver(fitPreview).observe($("#phoneScreen"));
+try{if(window.ResizeObserver)new ResizeObserver(fitPreview).observe($("#phoneScreen"))}catch(e){}
+requestAnimationFrame(fitPreview);
 addEventListener("resize",fitPreview);
 $("#btnMini").onclick=()=>{const m=$("#phoneBox").classList.toggle("mini");$("#btnMini").textContent=m?"تكبير":"تصغير";requestAnimationFrame(fitPreview)};
 $("#btnHide").onclick=()=>{
@@ -1253,9 +1266,15 @@ document.addEventListener("click",e=>{
 });
 
 /* ================= بدء ================= */
-renderAdd();
-renderAll();
-sync();
+try{renderAdd();renderAll();sync()}
+catch(e){
+  /* Corrupt saved state: fall back to defaults and render again,
+     so the admin always opens instead of a black screen. */
+  try{
+    cfg=clone(DEFAULTS);ensureNavPages();ensurePlaces();
+    renderAdd();renderAll();sync();
+  }catch(e2){}
+}
 </script>
 </body>
 </html>
