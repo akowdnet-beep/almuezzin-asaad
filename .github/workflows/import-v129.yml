@@ -34,7 +34,7 @@ jobs:
           test -f "$SRC/android/app/src/main/assets/adhan.mp3"
           test -f "$SRC/android/app/src/main/res/raw/adhan.mp3"
           grep -E 'versionCode[[:space:]]+30([^0-9]|$)' "$SRC/android/app/build.gradle"
-          grep -E 'versionName[[:space:]]+"1.2.9"' "$SRC/android/app/build.gradle"
+          grep -E "versionName[[:space:]]+['\"]1.2.9['\"]" "$SRC/android/app/build.gradle"
           echo '===NEW BUILD YML START==='
           cat "$SRC/.github/workflows/build.yml"
           echo '===NEW BUILD YML END==='
