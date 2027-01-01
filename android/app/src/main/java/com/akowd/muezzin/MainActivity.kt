@@ -125,6 +125,31 @@ class MainActivity : Activity() {
         fun batteryGuidanceDone() {
             runOnUiThread { finishBatteryGuidance() }
         }
+
+        /** Bell list link (e.g. Play update page) opens directly. */
+        @JavascriptInterface
+        fun openUrl(url: String) {
+            runOnUiThread {
+                try {
+                    if (url.startsWith("http://") || url.startsWith("https://")) {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    }
+                } catch (e: Exception) { }
+            }
+        }
+
+        /** Check the admin notifications feed now (system notification
+         *  for anything new, like the TikTok counter). */
+        @JavascriptInterface
+        fun checkAdminNotifications() {
+            AdminNotifications.checkAsync(this@MainActivity)
+        }
+
+        /** Check for an admin-updated adhan now and download it. */
+        @JavascriptInterface
+        fun checkAdhanUpdate() {
+            AdhanUpdate.checkAsync(this@MainActivity)
+        }
     }
 
     /** Full-screen fallback from AdhanReceiver: the activity is visible
@@ -150,11 +175,24 @@ class MainActivity : Activity() {
         }
     }
 
+    private var pendingNotifications = false
+
+    private fun openNotificationsIfRequested(intent: Intent?) {
+        if (intent?.getBooleanExtra("openNotifications", false) != true) return
+        pendingNotifications = true
+        if (::web.isInitialized && pageFinished) {
+            web.evaluateJavascript(
+                "window.openNotifications&&window.openNotifications()", null)
+            pendingNotifications = false
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         startAdhanIfRequested(intent)
         openAdhkarIfRequested(intent)
+        openNotificationsIfRequested(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -193,6 +231,11 @@ class MainActivity : Activity() {
                     view?.evaluateJavascript(
                         "window.openAdhkar&&window.openAdhkar(" +
                             JSONObject.quote(kind) + ")", null)
+                }
+                if (pendingNotifications) {
+                    pendingNotifications = false
+                    view?.evaluateJavascript(
+                        "window.openNotifications&&window.openNotifications()", null)
                 }
             }
         }
@@ -267,10 +310,14 @@ class MainActivity : Activity() {
             )
         }
         openAdhkarIfRequested(intent)
+        openNotificationsIfRequested(intent)
         web.loadUrl("file:///android_asset/index.html")
         // Re-arm the stored schedule immediately on open, before the page
         // even loads, so the alarms exist even if the app is closed again
         // seconds later. The page then refreshes the list as usual.
+        AdminNotifications.schedulePeriodic(this)
+        AdminNotifications.checkAsync(this)
+        AdhanUpdate.checkAsync(this)
         try {
             val stored = getSharedPreferences("adhan", Context.MODE_PRIVATE)
                 .getString("list", null)

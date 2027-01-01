@@ -17,6 +17,105 @@ import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+
+/**
+ * Admin adhan update: the admin can change the adhan itself.
+ * adhan.json beside the app page carries {version,name,url}; the app
+ * checks it on open and in the background, downloads a newer adhan
+ * once into filesDir and plays it from then on (scheduled adhan
+ * included, online or offline). The bundled adhan stays the fallback.
+ */
+object AdhanUpdate {
+    private const val FEED_URL =
+        "https://akowdnet-beep.github.io/almuezzin-asaad/adhan.json"
+    private const val PREFS = "adhan_update"
+    const val FILE_NAME = "adhan_custom.mp3"
+
+    fun customFile(context: Context): File? {
+        val f = File(context.filesDir, FILE_NAME)
+        return if (f.exists() && f.length() > 10240) f else null
+    }
+
+    fun checkAsync(context: Context) {
+        val appContext = context.applicationContext
+        Thread {
+            try { check(appContext) } catch (e: Exception) { }
+        }.start()
+    }
+
+    fun check(context: Context) {
+        val text = fetchText(FEED_URL + "?t=" + System.currentTimeMillis())
+            ?: return
+        val d = try { JSONObject(text) } catch (e: Exception) { return }
+        val version = d.optString("version")
+        val url = d.optString("url")
+        if (version.isEmpty() || url.isEmpty()) return
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString("version", "") == version &&
+            customFile(context) != null) return
+        val fileUrl = try {
+            URL(URL(FEED_URL), url).toString()
+        } catch (e: Exception) { return }
+        val sep = if (fileUrl.contains("?")) "&" else "?"
+        val tmp = File(context.filesDir, FILE_NAME + ".tmp")
+        var total = 0L
+        val conn = (URL(fileUrl + sep + "v=" + version)
+            .openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15000
+            readTimeout = 60000
+            useCaches = false
+        }
+        try {
+            if (conn.responseCode !in 200..299) return
+            conn.inputStream.use { input ->
+                tmp.outputStream().use { out ->
+                    val buf = ByteArray(65536)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > 30L * 1024 * 1024) return
+                        out.write(buf, 0, n)
+                    }
+                }
+            }
+        } finally {
+            conn.disconnect()
+        }
+        if (total <= 10240) { try { tmp.delete() } catch (e: Exception) { }; return }
+        val dest = File(context.filesDir, FILE_NAME)
+        try { if (dest.exists()) dest.delete() } catch (e: Exception) { }
+        if (!tmp.renameTo(dest)) {
+            try { tmp.copyTo(dest, overwrite = true); tmp.delete() }
+            catch (e: Exception) { return }
+        }
+        prefs.edit()
+            .putString("version", version)
+            .putString("name", d.optString("name"))
+            .apply()
+    }
+
+    private fun fetchText(url: String): String? {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10000
+            readTimeout = 15000
+            useCaches = false
+        }
+        return try {
+            if (conn.responseCode !in 200..299) null
+            else conn.inputStream.bufferedReader().use { it.readText() }
+        } catch (e: Exception) {
+            null
+        } finally {
+            conn.disconnect()
+        }
+    }
+}
 
 class AdhanReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -151,6 +250,7 @@ class AdhkarReceiver : BroadcastReceiver() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        AdminNotifications.schedulePeriodic(context)
         val json = context.getSharedPreferences("adhan", Context.MODE_PRIVATE)
             .getString("list", null) ?: return
         Scheduler.scheduleAll(context, json)
@@ -198,22 +298,35 @@ class AdhanService : Service() {
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "muezzin:adhan")
         wakeLock?.acquire(5 * 60 * 1000L)
 
-        try {
-            val afd = assets.openFd("adhan.mp3")
-            player = MediaPlayer().apply {
-                setAudioAttributes(AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-                setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
-                setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                setOnCompletionListener { stopSelf() }
-                prepare()
-                start()
+        fun playWith(source: (MediaPlayer) -> Unit): Boolean {
+            return try {
+                player = MediaPlayer().apply {
+                    setAudioAttributes(AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                    setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
+                    source(this)
+                    setOnCompletionListener { stopSelf() }
+                    prepare()
+                    start()
+                }
+                true
+            } catch (e: Exception) {
+                try { player?.release() } catch (x: Exception) { }
+                player = null
+                false
             }
-            afd.close()
-        } catch (e: Exception) {
-            stopSelf()
         }
+        // The admin-updated adhan if downloaded, else the bundled one;
+        // a broken custom file never loses the adhan.
+        val custom = AdhanUpdate.customFile(this)
+        val played = (custom != null && playWith { it.setDataSource(custom.absolutePath) }) ||
+            playWith {
+                val afd = assets.openFd("adhan.mp3")
+                it.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                afd.close()
+            }
+        if (!played) stopSelf()
         return START_NOT_STICKY
     }
 
