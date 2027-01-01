@@ -1,4 +1,4 @@
-name: Unpack v1.1.7
+name: Unpack v1.1.8
 on:
   workflow_dispatch:
 permissions:
@@ -12,23 +12,26 @@ jobs:
         run: |
           set -e
           rm -rf /tmp/pkg && mkdir -p /tmp/pkg
-          unzip -o almuezzin-asaad-v1.1.7.zip -d /tmp/pkg
+          unzip -o almuezzin-asaad-v1.1.8.zip -d /tmp/pkg
           test -f /tmp/pkg/index.html
           test -f /tmp/pkg/admin.html
           test -f /tmp/pkg/README.md
           test -f /tmp/pkg/adhan.mp3
           test -d /tmp/pkg/android
           test -f /tmp/pkg/.github/workflows/build.yml
-          grep -R "1.1.7" /tmp/pkg/android
+          grep -n "version" /tmp/pkg/android/app/build.gradle
+          grep -q "1.1.8" /tmp/pkg/android/app/build.gradle
+          grep -q "versionCode 19" /tmp/pkg/android/app/build.gradle
+          echo "BUILD_YML_DIFF_BEGIN"
+          diff -u .github/workflows/build.yml /tmp/pkg/.github/workflows/build.yml || true
+          echo "BUILD_YML_DIFF_END"
           cp /tmp/pkg/index.html /tmp/pkg/admin.html /tmp/pkg/README.md /tmp/pkg/adhan.mp3 .
           rm -rf android
           cp -r /tmp/pkg/android android
-          mkdir -p .github/workflows
-          cp /tmp/pkg/.github/workflows/build.yml .github/workflows/build.yml
-          rm -f almuezzin-asaad-v1.1.7.zip .github/workflows/unpack.yml
+          rm -f almuezzin-asaad-v1.1.7.zip almuezzin-asaad-v1.1.8.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A -- . ':!.github/workflows'
           git status --short
-          git commit -m "almuezzin-asaad v1.1.7"
+          git commit -m "almuezzin-asaad v1.1.8"
           git push
