@@ -109,8 +109,9 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isBatteryUnrestricted(): Boolean = this@MainActivity.isBatteryUnrestricted()
 
-        /** User tapped «لاحقًا»: guidance is done for this opening, so
-         *  anything held behind it (exact-alarm settings) may proceed. */
+        /** User tapped «موافق»: guidance is done forever (shown once
+         *  only, on first open after install), so anything held behind
+         *  it (exact-alarm settings) may proceed. */
         @JavascriptInterface
         fun batteryGuidanceDone() {
             runOnUiThread { finishBatteryGuidance() }
@@ -332,11 +333,17 @@ class MainActivity : Activity() {
     /** HONOR/Huawei-style battery managers kill closed apps and can stop
      *  the adhan even though setAlarmClock fired. After the notification
      *  and location permissions have settled, show the elegant in-app
-     *  guidance explaining unrestricted battery use — once per opening,
+     *  guidance explaining unrestricted battery use — once only on first open after install,
      *  and never at all when the exemption is already granted. */
     private fun queueBatteryGuidance(delayMs: Long) {
         if (batteryGuidanceQueued) return
-        if (isBatteryUnrestricted()) return
+        // Shown once only, on first open after install.
+        val prefs = getSharedPreferences("muezzin", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("battery_guidance_shown_once", false)) return
+        if (isBatteryUnrestricted()) {
+            prefs.edit().putBoolean("battery_guidance_shown_once", true).apply()
+            return
+        }
         batteryGuidanceQueued = true
         batteryGuidancePending = true
         batteryGuidanceAttempts = 0
@@ -351,8 +358,10 @@ class MainActivity : Activity() {
             "window.showBatteryGuidance?window.showBatteryGuidance():false"
         ) { value ->
             if (value != null && value.contains("true")) {
+                getSharedPreferences("muezzin", Context.MODE_PRIVATE).edit()
+                    .putBoolean("battery_guidance_shown_once", true).apply()
                 // Guidance is on screen; it stays pending until the user
-                // taps «لاحقًا». It is an alert only — no settings button,
+                // taps «موافق». It is an alert only — no settings button,
                 // because opening settings from here triggered the exit
                 // confirmation instead on the user's phone.
             } else if (batteryGuidanceAttempts < 12) {
@@ -379,7 +388,7 @@ class MainActivity : Activity() {
         applySafeBottom()
         // The exemption was granted while away (the user followed the
         // alert into their phone's battery settings): close the
-        // guidance for this opening instead of showing it again.
+        // guidance instead of showing it again.
         if (batteryGuidancePending && isBatteryUnrestricted()) {
             handler.postDelayed({
                 if (::web.isInitialized) {
