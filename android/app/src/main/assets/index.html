@@ -412,7 +412,7 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <div class="orn">✦ ❁ ✦</div>
 <div class="waqf" id="waqfLine">وقفٌ لروح المؤذن اسعد السر رحمه الله</div>
 <div class="credit" id="creditLine">تم تصميم التطبيق من قِبل مؤسسة المثنى للإبداع الرقمي</div>
-<div class="rights" id="rightsLine">جميع الحقوق محفوظة © <span id="year"></span></div>
+<div class="rights" id="rightsLine">جميع الحقوق محفوظة لسنة <span id="year"></span>™</div>
 </div>
 </div>
 
@@ -438,7 +438,7 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <li>قد تختلف أسماء الخيارات وأماكنها من جهاز لجهاز ومن شركة لأخرى.</li>
 </ol>
 <div class="batteryBtns">
-<button id="batteryLater">لاحقاً</button>
+<button id="batteryLater">موافق</button>
 </div>
 </div>
 </div>
@@ -616,7 +616,7 @@ function showPopup(title,msg){
 function hidePopup(){popupOverlay.classList.remove('show');dropPage('popup')}
 document.getElementById('popupOk').onclick=hidePopup;
 popupOverlay.onclick=e=>{if(e.target===popupOverlay)hidePopup()};
-/* Battery guidance: shown once per opening, only after the notification
+/* Battery guidance: shown once only, on first open after install, only after the notification
    and location permissions have settled, and never when the app is
    already allowed unrestricted battery use. No links or addresses. */
 const batteryOverlay=document.getElementById('batteryOverlay');
@@ -624,10 +624,12 @@ let batteryGuidanceShown=false;
 function batteryBridge(){return window.AndroidBridge||null}
 window.showBatteryGuidance=function(){
   if(IS_PREVIEW||batteryGuidanceShown)return false;
+  try{if(localStorage.getItem('batteryGuidanceShownOnce'))return false}catch(e){}
   const b=batteryBridge();
   if(!b||!b.isBatteryUnrestricted)return false;
   try{if(b.isBatteryUnrestricted())return false}catch(e){return false}
   batteryGuidanceShown=true;
+  try{localStorage.setItem('batteryGuidanceShownOnce','1')}catch(e){}
   batteryOverlay.classList.add('show');pushPage('batteryPopup');
   return true;
 };
@@ -1069,7 +1071,7 @@ const DESIGN_DEFAULTS={
     qibla:{show:true,order:3,page:'home'},dhikr:{show:true,order:4,page:'adhkar'},
     adhkar:{show:true,order:5,page:'adhkar'}},
   nav:{show:true,style:'glass',followTheme:true,bg:'',ink:'',active:'',height:54,radius:18,
-    labelSize:16,labels:true,icons:false,iconSize:20,items:[
+    labelSize:16,labels:true,icons:true,iconSize:20,items:[
     {id:'adhkar',label:'الأذكار',icon:'🤲',show:true,order:1,target:'adhkar'},
     {id:'times',label:'أوقات الأذان',icon:'🕌',show:true,order:2,target:'home'},
     {id:'settings',label:'الإعدادات',icon:'⚙️',show:true,order:3,target:'settings'}]},
@@ -1188,8 +1190,9 @@ function mergeDesign(raw){
   d.nav.radius=dNum(nv.radius,18,0,40);
   d.nav.labelSize=dNum(nv.labelSize,16,12,20);
   d.nav.iconSize=dNum(nv.iconSize,20,14,28);
-  d.nav.icons=dBool(nv.icons,false);
+  d.nav.icons=dBool(nv.icons,true);
   d.nav.labels=dBool(nv.labels,true);
+  try{if(!localStorage.getItem('navIconsRestored127')){d.nav.icons=true;localStorage.setItem('navIconsRestored127','1')}}catch(e){d.nav.icons=true}
   if(!d.nav.icons&&!d.nav.labels)d.nav.labels=true;
   if(Array.isArray(nv.items)&&nv.items.length){
     d.nav.items=nv.items.slice(0,7).map((rawItem,i)=>{
@@ -1580,9 +1583,11 @@ function applyDesign(raw){
   setText('waqfLine',t.waqf,'وقفٌ لروح المؤذن اسعد السر رحمه الله');
   setText('creditLine',t.credit,'تم تصميم التطبيق من قِبل مؤسسة المثنى للإبداع الرقمي');
   let rights=t.rights?t.rights.replace(/\{year\}/g,String(year))
-    :('جميع الحقوق محفوظة © '+year);
+    :('جميع الحقوق محفوظة لسنة '+year+'™');
   rights=rights.replace(/^©\s*\d{4}\s*[—-]\s*/,'').trim();
-  if(!/\d{4}/.test(rights))rights=rights+' © '+year;
+  rights=rights.replace(/©\s*(\d{4})/,'لسنة $1™');
+  if(!/\d{4}/.test(rights))rights=rights+' لسنة '+year+'™';
+  if(rights.indexOf('™')<0)rights=rights+'™';
   setText('rightsLine',rights,rights);
   setText('qiblaTitle',t.qiblaTitle,'🕋 اتجاه القبلة');
   setText('dhikrTitle',t.dhikrTitle,'🤲 أذكار بعد الصلاة');
