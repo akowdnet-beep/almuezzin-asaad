@@ -48,6 +48,13 @@ class MainActivity : Activity() {
     private var batteryGuidanceQueued = false
     private var batterySettingsOpened = false
     private var batteryGuidanceAttempts = 0
+    // Bottom system-bar inset (dp), remembered natively: the insets
+    // callback usually fires before the page exists, so injecting
+    // --safe-bottom right then is silently lost and the bottom menu
+    // ends up under the phone buttons. Store it and (re)apply it once
+    // the page has finished loading, and on every later insets change.
+    private var safeBottomDp = 0
+    private var pageFinished = false
     private var locationListener: LocationListener? = null
     private val handler = Handler(Looper.getMainLooper())
 
@@ -173,6 +180,13 @@ class MainActivity : Activity() {
         web.settings.setGeolocationEnabled(true)
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
+                // The document exists now: push the stored bottom inset
+                // (the early insets injection was lost), and ask for a
+                // fresh insets pass in case the bars changed meanwhile.
+                pageFinished = true
+                applySafeBottom()
+                if (::root.isInitialized) ViewCompat.requestApplyInsets(root)
+                handler.postDelayed({ applySafeBottom() }, 350)
                 pendingAdhkar?.let { kind ->
                     view?.evaluateJavascript(
                         "window.openAdhkar&&window.openAdhkar(" +
@@ -232,12 +246,11 @@ class MainActivity : Activity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, 0)
             val density = resources.displayMetrics.density
-            val safeBottomDp = (bars.bottom / density).toInt()
-            if (::web.isInitialized) {
-                web.evaluateJavascript(
-                    "document.documentElement.style.setProperty('--safe-bottom','" +
-                        safeBottomDp + "px')", null)
-            }
+            // Round UP so the labels never sit a fraction under the
+            // phone buttons; the menu background fills exactly this
+            // safe area, so no blank band appears below the labels.
+            safeBottomDp = kotlin.math.ceil(bars.bottom / density).toInt()
+            applySafeBottom()
             insets
         }
         setContentView(root)
@@ -290,6 +303,17 @@ class MainActivity : Activity() {
             queueBatteryGuidance(1600)
             if (!batteryGuidancePending) releaseExactAlarm()
         }
+    }
+
+    /** Push the stored bottom inset into the page as --safe-bottom.
+     *  No-op until the page has finished loading (the value is kept in
+     *  safeBottomDp and applied from onPageFinished), so the injection
+     *  can no longer be lost to an early insets callback. */
+    private fun applySafeBottom() {
+        if (!pageFinished || !::web.isInitialized) return
+        web.evaluateJavascript(
+            "document.documentElement.style.setProperty('--safe-bottom','" +
+                safeBottomDp + "px')", null)
     }
 
     private fun deferExactAlarm() {
@@ -378,6 +402,10 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // Navigation mode / bars may have changed while away: refresh
+        // the insets so the bottom menu re-seats above the buttons.
+        if (::root.isInitialized) ViewCompat.requestApplyInsets(root)
+        applySafeBottom()
         // Back from the battery settings the guidance opened (or the
         // exemption was granted some other way): close the guidance for
         // this opening instead of showing it again.

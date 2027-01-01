@@ -238,7 +238,7 @@ body.d-reduced .card::before,body.d-reduced .card::after,body.d-reduced .progres
 @media (prefers-reduced-motion:reduce){.progressRing,.progressWaveLayer::before,.progressWaveLayer::after{animation:none}}
 body[data-card-style="glass"] .card,body[data-card-style="arch"] .card{background:linear-gradient(150deg,rgba(255,255,255,.40),transparent 45%),color-mix(in srgb,var(--card-solid) calc(var(--d-card-opacity)*100%),transparent)}
 /* ===== Bottom navigation + in-app pages ===== */
-:root{--safe-bottom:0px;--nav-h:54px;--nav-radius:18px;--nav-label:16px;--nav-icon:20px;--nav-bg:var(--card);--nav-ink:var(--muted);--nav-active:var(--primary)}
+:root{--safe-bottom:env(safe-area-inset-bottom,0px);--nav-h:54px;--nav-radius:18px;--nav-label:16px;--nav-icon:20px;--nav-bg:var(--card);--nav-ink:var(--muted);--nav-active:var(--primary)}
 body{padding-bottom:calc(var(--safe-bottom) + var(--nav-h) + 18px)}
 body.nav-hidden{padding-bottom:calc(var(--safe-bottom) + 18px)}
 .page{display:none}
