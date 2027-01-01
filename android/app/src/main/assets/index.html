@@ -259,8 +259,9 @@ body[data-nav-style="floating"]{padding-bottom:calc(var(--safe-bottom) + var(--n
 .navItem{position:relative;flex:1;visibility:visible;opacity:1;width:auto;margin:0;padding:3px 3px 5px;background:none;border:none;box-shadow:none;color:var(--nav-ink);display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;border-radius:14px;font-weight:800;overflow:hidden;transition:color .3s ease,transform .3s ease}
 .navItem::before{content:"";position:absolute;inset:1px 3px 2px;border-radius:12px;background:linear-gradient(145deg,rgba(255,233,168,.85),rgba(var(--orn-rgb),.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 14px rgba(var(--orn-rgb),.28);opacity:0;transform:scale(.82);transition:opacity .32s ease,transform .38s cubic-bezier(.2,1.45,.35,1)}
 .navItem::after{content:"";position:absolute;bottom:2px;left:50%;width:0;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--accent),#ffe9a8,var(--accent));box-shadow:0 0 10px rgba(var(--orn-rgb),.75);transform:translateX(-50%);transition:width .38s cubic-bezier(.2,1.3,.35,1)}
-.navItem .navIcon{position:relative;z-index:1;font-size:var(--nav-icon);line-height:1.15;transition:transform .35s cubic-bezier(.2,1.45,.35,1)}
-.navItem.active .navIcon{transform:translateY(-1px) scale(1.12)}
+/* Bottom menu is text only (Abdullah, repeated): icons removed
+   permanently, no saved design or admin setting can bring them back. */
+.navItem .navIcon{display:none!important}
 .navItem .navLabel{position:relative;z-index:1;font-size:var(--nav-label);line-height:1.3;white-space:nowrap;transition:transform .35s cubic-bezier(.2,1.45,.35,1),color .3s ease,text-shadow .3s ease}
 .navItem.navCenter .navLabel{font-size:calc(var(--nav-label) + 1px)}
 .navItem.active{color:var(--nav-active)}
@@ -272,7 +273,7 @@ body[data-nav-style="floating"]{padding-bottom:calc(var(--safe-bottom) + var(--n
 .navItem:active{transform:scale(.96)}
 .navItem:focus-visible{outline:2px solid rgba(var(--orn-rgb),.8);outline-offset:-2px}
 body.d-reduced .navItem.justSelected{animation:none}
-body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .navItem .navLabel,body.d-reduced .navItem .navIcon{transition:none}
+body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .navItem .navLabel{transition:none}
 </style>
 </head>
 <body>
@@ -1104,10 +1105,10 @@ const DESIGN_DEFAULTS={
     qibla:{show:true,order:3,page:'home'},dhikr:{show:true,order:4,page:'adhkar'},
     adhkar:{show:true,order:5,page:'adhkar'}},
   nav:{show:true,style:'glass',followTheme:true,bg:'',ink:'',active:'',height:54,radius:18,
-    labelSize:16,labels:true,icons:true,iconSize:20,items:[
-    {id:'adhkar',label:'الأذكار',icon:'🤲',show:true,order:1,target:'adhkar'},
-    {id:'times',label:'أوقات الأذان',icon:'🕌',show:true,order:2,target:'home'},
-    {id:'settings',label:'الإعدادات',icon:'⚙️',show:true,order:3,target:'settings'}]},
+    labelSize:16,labels:true,icons:false,iconSize:20,items:[
+    {id:'adhkar',label:'الأذكار',icon:'',show:true,order:1,target:'adhkar'},
+    {id:'times',label:'أوقات الأذان',icon:'',show:true,order:2,target:'home'},
+    {id:'settings',label:'الإعدادات',icon:'',show:true,order:3,target:'settings'}]},
   pages:[],
   custom:[]
 };
@@ -1255,32 +1256,28 @@ function mergeDesign(raw){
   d.nav.height=dNum(nv.height,54,44,60);
   d.nav.radius=dNum(nv.radius,18,0,40);
   d.nav.labelSize=dNum(nv.labelSize,16,12,20);
+  /* Text only, permanently: any saved/admin icons flag is ignored. */
   d.nav.iconSize=dNum(nv.iconSize,20,14,28);
-  d.nav.icons=dBool(nv.icons,true);
-  d.nav.labels=dBool(nv.labels,true);
-  try{if(!localStorage.getItem('navRestored128')){
-    d.nav.icons=true;d.nav.labels=true;
-    localStorage.setItem('navRestored128','1');
-  }}catch(e){d.nav.icons=true;d.nav.labels=true}
-  if(!d.nav.icons&&!d.nav.labels)d.nav.labels=true;
+  d.nav.icons=false;
+  d.nav.labels=true;
   if(Array.isArray(nv.items)&&nv.items.length){
     d.nav.items=nv.items.slice(0,7).map((rawItem,i)=>{
       const it=dObj(rawItem);
       const target=/^[\w-]{1,40}$/.test(dStr(it.target,40))?dStr(it.target,40):'home';
       return{id:dStr(it.id,40)||('nav-'+i),label:dStr(it.label,60),
-        icon:dStr(it.icon,8),show:dBool(it.show,true),
+        icon:'',show:dBool(it.show,true),
         order:dNum(it.order,i+1,-99,999),target:target};
     }).sort((a,b)=>a.order-b.order);
   }
   /* Guarantee a visible menu: fill any missing core label/icon, and
      if every item was hidden in a saved design, restore them all. */
-  const CORE_NAV_DEFAULTS={adhkar:{label:'الأذكار',icon:'🤲'},
-    times:{label:'أوقات الأذان',icon:'🕌'},settings:{label:'الإعدادات',icon:'⚙️'}};
+  const CORE_NAV_DEFAULTS={adhkar:{label:'الأذكار'},
+    times:{label:'أوقات الأذان'},settings:{label:'الإعدادات'}};
   d.nav.items.forEach(it=>{
     const def=CORE_NAV_DEFAULTS[it.id];
-    if(def){if(!it.label)it.label=def.label;if(!it.icon)it.icon=def.icon}
+    if(def&&!it.label)it.label=def.label;
     if(!it.label)it.label=it.id;
-    if(!it.icon)it.icon='⭐';
+    it.icon='';
   });
   if(!d.nav.items.some(it=>it.show))d.nav.items.forEach(it=>{it.show=true});
   /* Core menu items can never be removed by a saved design. */
@@ -1551,12 +1548,10 @@ function renderNav(){
   document.body.classList.remove('nav-hidden');
   document.body.dataset.navStyle=cfg.style;
   const root=document.documentElement;
-  const navH=(cfg.icons&&cfg.labels)
-    ?Math.max(cfg.height,cfg.iconSize+cfg.labelSize+16):cfg.height;
+  const navH=cfg.height;
   root.style.setProperty('--nav-h',navH+'px');
   root.style.setProperty('--nav-radius',cfg.radius+'px');
   root.style.setProperty('--nav-label',cfg.labelSize+'px');
-  root.style.setProperty('--nav-icon',cfg.iconSize+'px');
   /* Theme-following (default): --nav-bg/--nav-ink/--nav-active fall
      back to the theme's --card/--muted/--primary, so the menu is
      light on light themes and dark/gold on night. Only an explicit
@@ -1576,15 +1571,8 @@ function renderNav(){
     b.className='navItem';b.dataset.target=it.target;b.dataset.navId=it.id;
     if(items.length>=3&&items.length%2===1&&i===Math.floor(items.length/2))
       b.classList.add('navCenter');
-    if(cfg.icons){
-      const ic=document.createElement('span');ic.className='navIcon';
-      ic.textContent=it.icon||'⭐';ic.setAttribute('aria-hidden','true');
-      b.appendChild(ic);
-    }
-    if(cfg.labels){
-      const lb=document.createElement('span');lb.className='navLabel';
-      lb.textContent=it.label||it.id;b.appendChild(lb);
-    }
+    const lb=document.createElement('span');lb.className='navLabel';
+    lb.textContent=it.label||it.id;b.appendChild(lb);
     b.setAttribute('aria-label',it.label||it.id);
     b.onclick=()=>{
       if(it.target==='settings')openSettings();
