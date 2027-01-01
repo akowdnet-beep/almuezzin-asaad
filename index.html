@@ -16,7 +16,7 @@ document.documentElement.dataset.theme=_s.night?'night':(_s.theme||'cream');}cat
 [data-theme="lavender"]{--bg:#efeaf8;--card:rgba(253,252,255,.78);--card-solid:#fdfcff;--ink:#342b4d;--muted:#6a5f8a;--faint:#7a6f9a;--primary:#5b4396;--primary2:#7a5fc0;--accent:#b8860b;--accent2:#5b4396;--border:#d5c9ec;--border2:#e7dff6;--input-border:#c4b2e2;--active:#e9e1f9;--orn-rgb:91,67,150;--shadow:rgba(91,67,150,.15);--btn-shadow:rgba(91,67,150,.28);--overlay:rgba(46,36,74,.45)}
 [data-theme="night"]{--bg:#12211f;--card:rgba(24,44,40,.78);--card-solid:#18302b;--ink:#f0e9d6;--muted:#c3b58f;--faint:#a99a76;--primary:#d9b45b;--primary2:#b8860b;--accent:#d9b45b;--accent2:#e8c97a;--border:#36544c;--border2:#2b4740;--input-border:#41635a;--active:#1f443b;--orn-rgb:217,180,91;--shadow:rgba(0,0,0,.35);--btn-shadow:rgba(0,0,0,.4);--overlay:rgba(4,12,10,.62)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;padding:2px 14px calc(env(safe-area-inset-bottom) + 18px);background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='rgb(184,134,11)' stroke-opacity='0.13'%3E%3Cpath d='M36 6 L45 27 L66 36 L45 45 L36 66 L27 45 L6 36 L27 27 Z'/%3E%3Ccircle cx='36' cy='36' r='9'/%3E%3Cpath d='M0 0 L18 18 M72 0 L54 18 M0 72 L18 54 M72 72 L54 54'/%3E%3C/g%3E%3C/svg%3E");transition:background-color .25s,color .25s}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;padding:2px 14px calc(var(--safe-bottom) + 18px);background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='rgb(184,134,11)' stroke-opacity='0.13'%3E%3Cpath d='M36 6 L45 27 L66 36 L45 45 L36 66 L27 45 L6 36 L27 27 Z'/%3E%3Ccircle cx='36' cy='36' r='9'/%3E%3Cpath d='M0 0 L18 18 M72 0 L54 18 M0 72 L18 54 M72 72 L54 54'/%3E%3C/g%3E%3C/svg%3E");transition:background-color .25s,color .25s}
 .wrap{max-width:560px;margin:0 auto}
 .orn{text-align:center;color:var(--accent);font-size:17px;letter-spacing:8px;margin-top:0;line-height:1.1}
 h1{margin:0 0 10px;line-height:1.15;font-size:36px;color:var(--primary);text-align:center;padding:0 8px}
@@ -72,6 +72,13 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 .popup .pOrn{color:var(--accent);font-size:20px;letter-spacing:6px}
 .popup h2{margin:6px 0 8px;font-size:21px;color:var(--primary)}
 .popup p{margin:0 0 6px;font-size:16px;line-height:1.8;color:var(--ink)}
+.batteryOverlay{z-index:90}
+.batteryIcon{width:58px;height:58px;margin:2px auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--active);color:var(--primary)}
+.batteryIcon svg{width:34px;height:34px}
+.batterySteps{margin:14px 0 4px;padding:12px 18px 12px 12px;background:var(--active);border:1px solid var(--border2);border-radius:16px;text-align:right;font-size:15px;line-height:1.75;color:var(--ink)}
+.batterySteps li{margin:4px 0}
+.batteryBtns{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.batteryBtns .ghost{margin-top:2px}
 .hijri{text-align:center;color:var(--primary);margin-top:6px;font-size:15px;font-weight:700;line-height:1.8}
 .hijri .occ{color:var(--accent2);font-weight:600;font-size:14px}
 .card h2{margin:0 0 6px;font-size:20px;color:var(--primary);text-align:center}
@@ -108,9 +115,9 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 .next .count{text-shadow:0 2px 18px rgba(var(--orn-rgb),.35)}
 /* Progress toward the next prayer: thick, bright, unmistakable. No %. */
 .progressWrap{margin:18px 2px 4px}
-.progressTrack{position:relative;height:24px;border-radius:99px;background:rgba(var(--orn-rgb),.18);border:2px solid rgba(var(--orn-rgb),.45);box-shadow:inset 0 2px 7px var(--shadow),0 0 18px rgba(var(--orn-rgb),.30)}
-.progressFill{position:absolute;top:0;bottom:0;right:0;width:0%;min-width:24px;border-radius:99px;background:linear-gradient(90deg,var(--primary2),var(--accent),#ffe9a8,var(--accent));background-size:200% 100%;box-shadow:0 0 22px rgba(var(--orn-rgb),.95),inset 0 2px 3px rgba(255,255,255,.75);transition:width 1s linear;animation:progressFlow 2.6s linear infinite}
-.progressFill::after{content:"✦";position:absolute;left:-14px;top:50%;transform:translateY(-52%);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff8e1;background:radial-gradient(circle,var(--accent),var(--primary));border:2px solid #fff3cf;box-shadow:0 0 20px rgba(var(--orn-rgb),1)}
+.progressTrack{position:relative;height:24px;border-radius:99px;background:rgba(var(--orn-rgb),.18);border:2px solid rgba(var(--orn-rgb),.45);box-shadow:inset 0 2px 7px var(--shadow)}
+.progressFill{position:absolute;top:0;bottom:0;right:0;width:0%;min-width:24px;border-radius:99px;background:linear-gradient(90deg,var(--primary2),var(--accent),#ffe9a8,var(--accent));background-size:200% 100%;box-shadow:inset 0 2px 3px rgba(255,255,255,.75);transition:width 1s linear;animation:progressFlow 3s linear infinite}
+.progressFill::after{content:"✦";position:absolute;left:-14px;top:50%;transform:translateY(-52%);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff8e1;background:radial-gradient(circle,var(--accent),var(--primary));border:2px solid #fff3cf;box-shadow:0 2px 6px var(--shadow)}
 @keyframes progressFlow{from{background-position:0% 0}to{background-position:200% 0}}
 .progressLabels{display:flex;justify-content:space-between;margin-top:9px;font-size:15px;font-weight:800;color:var(--primary)}
 @media (prefers-reduced-motion:reduce){.card::before,.card::after,.progressFill{animation:none;transition:none}}
@@ -145,7 +152,7 @@ button.ghost{background:var(--card-solid);color:var(--primary);border:1px solid 
 
 .settingsFooter{margin-top:22px;padding-top:8px;border-top:1px solid var(--border2)}
 /* ===== Design studio config (muezzinDesign) ===== */
-:root{--d-card-radius:20px;--d-card-padding:16px;--d-card-border:1px;--d-card-blur:14px;--d-card-opacity:1;--d-aurora-speed:26s;--d-aurora-opacity:.6;--d-edge-speed:18s;--d-edge-width:2px;--d-scale:1;--d-title-size:36px;--p-height:24px;--p-radius:99px;--p-c1:#12705c;--p-c2:#b8860b;--p-c3:#ffe9a8;--p-track:rgba(184,134,11,.18);--p-flow:2.6s;--p-flow-dir:normal;--p-glow:1;--p-rgb:184,134,11;--p-label-size:15px;--p-count-size:42px}
+:root{--d-card-radius:20px;--d-card-padding:16px;--d-card-border:1px;--d-card-blur:14px;--d-card-opacity:1;--d-aurora-speed:26s;--d-aurora-opacity:.6;--d-edge-speed:18s;--d-edge-width:2px;--d-scale:1;--d-title-size:36px;--p-height:24px;--p-radius:99px;--p-c1:#12705c;--p-c2:#b8860b;--p-c3:#ffe9a8;--p-track:rgba(184,134,11,.18);--p-flow:3s;--p-flow-dir:normal;--p-glow:0;--p-rgb:184,134,11;--p-label-size:15px;--p-count-size:42px}
 body{font-size:calc(16px*var(--d-scale))}
 h1{font-size:var(--d-title-size)}
 .loc{font-size:calc(21px*var(--d-scale))}
@@ -178,16 +185,16 @@ body[data-card-style="arch"] .card{border-radius:130px 130px var(--d-card-radius
 .card.enter-zoom{animation:enterZoom var(--enter-ms,650ms) ease both;animation-delay:var(--enter-delay,0ms)}
 /* Progress variants */
 .progressTrack{height:var(--p-height);border-radius:var(--p-radius);background:var(--p-track)}
-.progressFill{border-radius:var(--p-radius);min-width:calc(var(--p-height));background:linear-gradient(90deg,var(--p-c2),var(--p-c3),var(--p-c2));background-size:200% 100%;animation:progressFlow var(--p-flow) linear infinite var(--p-flow-dir),progressGlow 2.8s ease-in-out infinite}
+.progressFill{border-radius:var(--p-radius);min-width:calc(var(--p-height));background:linear-gradient(90deg,var(--p-c2),var(--p-c3),var(--p-c2));background-size:200% 100%;animation:progressFlow var(--p-flow) linear infinite var(--p-flow-dir);box-shadow:inset 0 2px 3px rgba(255,255,255,.75)}
 body[data-progress-style="greenGold"] .progressFill{background:linear-gradient(90deg,var(--p-c1),var(--p-c2),var(--p-c3),var(--p-c2));background-size:200% 100%}
 .progressFill.intro-green{background:linear-gradient(90deg,#0b6e4f,#19a37a,#7ee2b8,#19a37a);background-size:200% 100%}
 .progressFill::after{display:none}
-.progressStar{position:absolute;left:calc(var(--p-height)*-0.62);top:50%;transform:translateY(-52%);width:calc(var(--p-height)*1.25);height:calc(var(--p-height)*1.25);min-width:26px;min-height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--p-height)*.75);color:#fff8e1;background:radial-gradient(circle,var(--p-c2),var(--p-c1));border:2px solid #fff3cf;box-shadow:0 0 20px rgba(var(--p-rgb),1);z-index:3}
+.progressStar{position:absolute;left:calc(var(--p-height)*-0.62);top:50%;transform:translateY(-52%);width:calc(var(--p-height)*1.25);height:calc(var(--p-height)*1.25);min-width:26px;min-height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--p-height)*.75);color:#fff8e1;background:radial-gradient(circle,var(--p-c2),var(--p-c1));border:2px solid #fff3cf;box-shadow:0 2px 6px var(--shadow);z-index:3}
 .progressStar.hide{display:none}
 .progressSweep{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;z-index:2;background:linear-gradient(90deg,transparent,rgba(25,163,122,.85),rgba(126,226,184,.95),transparent);transform:translateX(105%)}
 .progressSweep.run{animation:introSweep var(--p-intro-ms,1400ms) ease-out 1}
 @keyframes introSweep{0%{opacity:0;transform:translateX(105%)}18%{opacity:1}100%{opacity:0;transform:translateX(-105%)}}
-@keyframes progressGlow{0%,100%{box-shadow:0 0 calc(12px*var(--p-glow)) rgba(var(--p-rgb),.55),inset 0 2px 3px rgba(255,255,255,.75)}50%{box-shadow:0 0 calc(28px*var(--p-glow)) rgba(var(--p-rgb),.98),0 6px calc(18px*var(--p-glow)) rgba(var(--p-rgb),.45),inset 0 2px 3px rgba(255,255,255,.85)}}
+}
 .progressLabels{font-size:var(--p-label-size)}
 .progressLabels.hide{display:none}
 .progressAlt{display:none}
@@ -196,16 +203,16 @@ body[data-progress-style="segments"] .progressFill,body[data-progress-style="dot
 body[data-progress-style="segments"] .progressSegs{display:flex;gap:5px}
 body[data-progress-style="dots"] .progressDots{display:flex;gap:6px;justify-content:space-between;align-items:center;padding:2px}
 .progressSegs .seg{flex:1;height:var(--p-height);border-radius:calc(var(--p-radius)*.45);background:var(--p-track);border:1px solid rgba(var(--p-rgb),.4);transition:background .4s,box-shadow .4s}
-.progressSegs .seg.on{background:linear-gradient(180deg,var(--p-c3),var(--p-c2));box-shadow:0 0 calc(14px*var(--p-glow)) rgba(var(--p-rgb),.8)}
+.progressSegs .seg.on{background:linear-gradient(180deg,var(--p-c3),var(--p-c2));box-shadow:none}
 .progressSegs.intro-green .seg.on{background:linear-gradient(180deg,#7ee2b8,#0b6e4f)}
 .progressDots .dotp{width:calc(var(--p-height)*.72);height:calc(var(--p-height)*.72);min-width:12px;min-height:12px;border-radius:50%;background:var(--p-track);border:1.5px solid rgba(var(--p-rgb),.45);transition:background .4s,box-shadow .4s}
-.progressDots .dotp.on{background:radial-gradient(circle at 35% 30%,var(--p-c3),var(--p-c2));box-shadow:0 0 calc(14px*var(--p-glow)) rgba(var(--p-rgb),.9)}
+.progressDots .dotp.on{background:radial-gradient(circle at 35% 30%,var(--p-c3),var(--p-c2));box-shadow:none}
 .progressDots.intro-green .dotp.on{background:radial-gradient(circle at 35% 30%,#b9f4d8,#0b6e4f)}
 body[data-progress-style="ring"] .progressRing{display:flex}
-.progressRing{margin:0 auto;width:158px;height:158px;border-radius:50%;align-items:center;justify-content:center;position:relative;box-shadow:0 0 calc(22px*var(--p-glow)) rgba(var(--p-rgb),.55);animation:ringGlow 2.8s ease-in-out infinite}
-@keyframes ringGlow{0%,100%{box-shadow:0 0 calc(14px*var(--p-glow)) rgba(var(--p-rgb),.5)}50%{box-shadow:0 0 calc(34px*var(--p-glow)) rgba(var(--p-rgb),.95)}}
+.progressRing{margin:0 auto;width:158px;height:158px;border-radius:50%;align-items:center;justify-content:center;position:relative;box-shadow:0 4px 14px var(--shadow)}
+}
 .progressRing .ringInner{width:122px;height:122px;border-radius:50%;background:var(--card-solid);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 2px 10px var(--shadow)}
-.progressRing .ringStar{font-size:34px;color:var(--p-c2);line-height:1;text-shadow:0 0 16px rgba(var(--p-rgb),.9)}
+.progressRing .ringStar{font-size:34px;color:var(--p-c2);line-height:1;text-shadow:none}
 .progressRing .ringStar.hide{display:none}
 .progressWaveLayer{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:none}
 body[data-progress-style="wave"] .progressWaveLayer{display:block}
@@ -231,9 +238,9 @@ body.d-reduced .card::before,body.d-reduced .card::after,body.d-reduced .progres
 @media (prefers-reduced-motion:reduce){.progressRing,.progressWaveLayer::before,.progressWaveLayer::after{animation:none}}
 body[data-card-style="glass"] .card,body[data-card-style="arch"] .card{background:linear-gradient(150deg,rgba(255,255,255,.40),transparent 45%),color-mix(in srgb,var(--card-solid) calc(var(--d-card-opacity)*100%),transparent)}
 /* ===== Bottom navigation + in-app pages ===== */
-:root{--nav-h:54px;--nav-radius:18px;--nav-label:16px;--nav-icon:20px;--nav-bg:var(--card);--nav-ink:var(--muted);--nav-active:var(--primary)}
-body{padding-bottom:calc(env(safe-area-inset-bottom) + var(--nav-h) + 18px)}
-body.nav-hidden{padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
+:root{--safe-bottom:0px;--nav-h:54px;--nav-radius:18px;--nav-label:16px;--nav-icon:20px;--nav-bg:var(--card);--nav-ink:var(--muted);--nav-active:var(--primary)}
+body{padding-bottom:calc(var(--safe-bottom) + var(--nav-h) + 18px)}
+body.nav-hidden{padding-bottom:calc(var(--safe-bottom) + 18px)}
 .page{display:none}
 .page.active{display:block;animation:pageIn .32s ease both}
 @keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -244,15 +251,15 @@ body.d-reduced .page.active{animation:none}
 .settingsCard{background:linear-gradient(165deg,rgba(255,255,255,.35),transparent 40%),var(--card);border:1px solid var(--border);border-radius:var(--d-card-radius);padding:18px 18px 20px;box-shadow:0 14px 36px var(--shadow);margin-bottom:12px}
 .settingsCard h3{margin:18px 0 4px;font-size:17px;color:var(--primary)}
 .settingsCard h3:first-of-type{margin-top:8px}
-#bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:stretch;gap:4px;max-width:560px;margin:0 auto;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding:5px 8px calc(env(safe-area-inset-bottom) + 5px);background:var(--nav-bg);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid rgba(var(--orn-rgb),.45);border-radius:var(--nav-radius) var(--nav-radius) 0 0;box-shadow:0 -8px 26px var(--shadow),0 0 20px rgba(var(--orn-rgb),.14)}
+#bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:stretch;gap:4px;max-width:560px;margin:0 auto;height:calc(var(--nav-h) + var(--safe-bottom));padding:4px 8px calc(var(--safe-bottom) + 2px);background:var(--nav-bg);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid rgba(var(--orn-rgb),.45);border-radius:var(--nav-radius) var(--nav-radius) 0 0;box-shadow:0 -8px 26px var(--shadow),0 0 20px rgba(var(--orn-rgb),.14)}
 body.nav-hidden #bottomNav{display:none}
 body[data-nav-style="solid"] #bottomNav{background:var(--nav-bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 body[data-nav-style="gold"] #bottomNav{background:linear-gradient(180deg,rgba(255,233,168,.75),rgba(201,162,39,.35)),var(--nav-bg);border-top:1.5px solid rgba(201,162,39,.9);box-shadow:0 -8px 26px var(--shadow),0 0 26px rgba(201,162,39,.4)}
-body[data-nav-style="floating"] #bottomNav{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 8px);height:var(--nav-h);padding:5px 8px;border:1px solid rgba(var(--orn-rgb),.5);border-radius:var(--nav-radius);box-shadow:0 14px 34px var(--shadow),0 0 22px rgba(var(--orn-rgb),.2)}
-body[data-nav-style="floating"]{padding-bottom:calc(env(safe-area-inset-bottom) + var(--nav-h) + 32px)}
-.navItem{position:relative;flex:1;width:auto;margin:0;padding:5px 3px 9px;background:none;border:none;box-shadow:none;color:var(--nav-ink);display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;border-radius:14px;font-weight:800;overflow:hidden;transition:color .3s ease,transform .3s ease}
-.navItem::before{content:"";position:absolute;inset:2px 3px 5px;border-radius:12px;background:linear-gradient(145deg,rgba(255,233,168,.85),rgba(var(--orn-rgb),.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 14px rgba(var(--orn-rgb),.28);opacity:0;transform:scale(.82);transition:opacity .32s ease,transform .38s cubic-bezier(.2,1.45,.35,1)}
-.navItem::after{content:"";position:absolute;bottom:4px;left:50%;width:0;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--accent),#ffe9a8,var(--accent));box-shadow:0 0 10px rgba(var(--orn-rgb),.75);transform:translateX(-50%);transition:width .38s cubic-bezier(.2,1.3,.35,1)}
+body[data-nav-style="floating"] #bottomNav{left:12px;right:12px;bottom:calc(var(--safe-bottom) + 8px);height:var(--nav-h);padding:5px 8px;border:1px solid rgba(var(--orn-rgb),.5);border-radius:var(--nav-radius);box-shadow:0 14px 34px var(--shadow),0 0 22px rgba(var(--orn-rgb),.2)}
+body[data-nav-style="floating"]{padding-bottom:calc(var(--safe-bottom) + var(--nav-h) + 32px)}
+.navItem{position:relative;flex:1;width:auto;margin:0;padding:3px 3px 5px;background:none;border:none;box-shadow:none;color:var(--nav-ink);display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;border-radius:14px;font-weight:800;overflow:hidden;transition:color .3s ease,transform .3s ease}
+.navItem::before{content:"";position:absolute;inset:1px 3px 2px;border-radius:12px;background:linear-gradient(145deg,rgba(255,233,168,.85),rgba(var(--orn-rgb),.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 14px rgba(var(--orn-rgb),.28);opacity:0;transform:scale(.82);transition:opacity .32s ease,transform .38s cubic-bezier(.2,1.45,.35,1)}
+.navItem::after{content:"";position:absolute;bottom:2px;left:50%;width:0;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--accent),#ffe9a8,var(--accent));box-shadow:0 0 10px rgba(var(--orn-rgb),.75);transform:translateX(-50%);transition:width .38s cubic-bezier(.2,1.3,.35,1)}
 .navItem .navIcon{position:relative;z-index:1;font-size:var(--nav-icon);line-height:1.15;transition:transform .35s cubic-bezier(.2,1.45,.35,1)}
 .navItem.active .navIcon{transform:translateY(-1px) scale(1.12)}
 .navItem .navLabel{position:relative;z-index:1;font-size:var(--nav-label);line-height:1.3;white-space:nowrap;transition:transform .35s cubic-bezier(.2,1.45,.35,1),color .3s ease,text-shadow .3s ease}
@@ -424,6 +431,22 @@ body.d-reduced .navItem::before,body.d-reduced .navItem::after,body.d-reduced .n
 <button id="popupOk">موافق</button>
 </div>
 </div>
+<div class="popupOverlay batteryOverlay" id="batteryOverlay">
+<div class="popup" role="dialog" aria-modal="true" aria-labelledby="batteryTitle">
+<div class="batteryIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="17" height="9" rx="2.5"/><path d="M22 11v3"/><path d="M11 9.5 8.8 12.6h2L9.6 15.5" fill="currentColor" stroke="none"/></svg></div>
+<h2 id="batteryTitle">خطوة أخيرة حتى لا يفوتك الأذان</h2>
+<p>اسمح للتطبيق باستخدام البطارية دون قيود، حتى لا يقتله النظام وهو مغلق ويتوقف الأذان.</p>
+<ol class="batterySteps">
+<li>اضغط زر «فتح إعدادات البطارية» في الأسفل.</li>
+<li>اختر «غير مقيد» أو «السماح بالاستخدام اللا محدود» — وقد يظهر باسم «عدم التحسين».</li>
+<li>ارجع إلى التطبيق، وسيؤذّن في وقته وهو مغلق بإذن الله.</li>
+</ol>
+<div class="batteryBtns">
+<button id="batteryOpen">فتح إعدادات البطارية</button>
+<button id="batteryLater" class="ghost">لاحقًا</button>
+</div>
+</div>
+</div>
 <audio id="adhanAudio" src="adhan.mp3" preload="none"></audio>
 
 <script>
@@ -524,6 +547,7 @@ function pushPage(id){if(!pageStack.includes(id))pageStack.push(id)}
 function dropPage(id){const i=pageStack.indexOf(id);if(i>=0)pageStack.splice(i,1)}
 window.handleBack=function(){
   const top=pageStack[pageStack.length-1];
+  if(top==='batteryPopup'){batteryLater();return true}
   if(top==='popup'){hidePopup();return true}
   if(top){dropPage(top);return true}
   if(currentPage!=='home'){goBackPage();return true}
@@ -606,6 +630,37 @@ function showPopup(title,msg){
 function hidePopup(){popupOverlay.classList.remove('show');dropPage('popup')}
 document.getElementById('popupOk').onclick=hidePopup;
 popupOverlay.onclick=e=>{if(e.target===popupOverlay)hidePopup()};
+/* Battery guidance: shown once per opening, only after the notification
+   and location permissions have settled, and never when the app is
+   already allowed unrestricted battery use. No links or addresses. */
+const batteryOverlay=document.getElementById('batteryOverlay');
+let batteryGuidanceShown=false;
+function batteryBridge(){return window.AndroidBridge||null}
+window.showBatteryGuidance=function(){
+  if(IS_PREVIEW||batteryGuidanceShown)return false;
+  const b=batteryBridge();
+  if(!b||!b.isBatteryUnrestricted)return false;
+  try{if(b.isBatteryUnrestricted())return false}catch(e){return false}
+  batteryGuidanceShown=true;
+  batteryOverlay.classList.add('show');pushPage('batteryPopup');
+  return true;
+};
+function hideBatteryGuidance(){
+  batteryOverlay.classList.remove('show');dropPage('batteryPopup');
+}
+window.hideBatteryGuidance=hideBatteryGuidance;
+function batteryLater(){
+  hideBatteryGuidance();
+  const b=batteryBridge();
+  if(b&&b.batteryGuidanceDone){try{b.batteryGuidanceDone()}catch(e){}}
+}
+document.getElementById('batteryLater').onclick=batteryLater;
+batteryOverlay.onclick=e=>{if(e.target===batteryOverlay)batteryLater()};
+document.getElementById('batteryOpen').onclick=()=>{
+  hideBatteryGuidance();
+  const b=batteryBridge();
+  if(b&&b.openBatterySettings){try{b.openBatterySettings()}catch(e){}}
+};
 const gpsBtn=document.getElementById('gpsBtn');
 let locating=false;
 function setLocating(v){
@@ -1023,7 +1078,7 @@ const DESIGN_DEFAULTS={
     aurora:true,auroraSpeed:26,auroraOpacity:.6,edge:true,edgeSpeed:18,edgeWidth:2,
     entrance:'rise',entranceMs:650},
   progress:{style:'gold',height:24,radius:99,c1:'#12705c',c2:'#b8860b',c3:'#ffe9a8',
-    track:'',glow:1,flowSpeed:2.6,flowDir:'rtl',star:true,starIcon:'✦',
+    track:'',glow:0,flowSpeed:3,flowDir:'rtl',star:true,starIcon:'✦',
     intro:true,introMs:1400,labels:true,labelSize:15,countSize:42},
   motion:{speed:1,reduced:false},
   texts:{title:'',ornament:'',waqf:'',credit:'',rights:'',qiblaTitle:'',
@@ -1094,8 +1149,8 @@ function mergeDesign(raw){
   d.progress.c2=dColor(p.c2)||DESIGN_DEFAULTS.progress.c2;
   d.progress.c3=dColor(p.c3)||DESIGN_DEFAULTS.progress.c3;
   d.progress.track=dColor(p.track);
-  d.progress.glow=(p.glow===false)?0:(p.glow===true?1:dNum(p.glow,1,0,2));
-  d.progress.flowSpeed=dNum(p.flowSpeed,2.6,.4,20);
+  d.progress.glow=0; /* no glow, by Abdullah 2027-01-01 */
+  d.progress.flowSpeed=Math.max(3,dNum(p.flowSpeed,3,.4,20)); /* golden shine enters every 3s at fastest */
   d.progress.flowDir=dStr(p.flowDir,20)||'rtl';
   d.progress.star=dBool(p.star,true);
   d.progress.starIcon=dStr(p.starIcon,8)||'✦';

@@ -13,6 +13,7 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.graphics.BitmapFactory
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -32,9 +33,19 @@ class AdhanReceiver : BroadcastReceiver() {
             try {
                 val nm = context.getSystemService(Context.NOTIFICATION_SERVICE)
                     as NotificationManager
+                // Fallback that still SOUNDS the full adhan: a dedicated
+                // channel whose sound is the adhan file itself (alarm
+                // stream), plus full-screen intent to open the app.
+                val adhanUri = Uri.parse(
+                    "android.resource://" + context.packageName + "/" + R.raw.adhan)
                 if (Build.VERSION.SDK_INT >= 26) {
                     nm.createNotificationChannel(NotificationChannel(
-                        "adhan", "الأذان", NotificationManager.IMPORTANCE_HIGH))
+                        "adhan_sound", "الأذان", NotificationManager.IMPORTANCE_HIGH).apply {
+                        setSound(adhanUri, AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                        enableVibration(true)
+                    })
                 }
                 val openPi = PendingIntent.getActivity(
                     context, 95,
@@ -43,7 +54,7 @@ class AdhanReceiver : BroadcastReceiver() {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-                val notif = Notification.Builder(context, "adhan")
+                val notif = Notification.Builder(context, "adhan_sound")
                     .setContentTitle("حان وقت صلاة $name")
                     .setContentText("الأذان بصوت المؤذن اسعد السر رحمه الله")
                     .setSmallIcon(R.drawable.ic_stat_asaad)
@@ -54,6 +65,8 @@ class AdhanReceiver : BroadcastReceiver() {
                     .setFullScreenIntent(openPi, true)
                     .setCategory(Notification.CATEGORY_ALARM)
                     .setAutoCancel(true)
+                    .setSound(adhanUri)
+                    .setVibrate(longArrayOf(0, 400, 200, 400))
                     .build()
                 nm.notify(2, notif)
             } catch (e2: Exception) { }

@@ -19,6 +19,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.os.PowerManager
 import android.view.View
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -43,6 +44,10 @@ class MainActivity : Activity() {
     private lateinit var root: FrameLayout
     private var pendingLocation = false
     private var pendingExactAlarm = false
+    private var batteryGuidancePending = false
+    private var batteryGuidanceQueued = false
+    private var batterySettingsOpened = false
+    private var batteryGuidanceAttempts = 0
     private var locationListener: LocationListener? = null
     private val handler = Handler(Looper.getMainLooper())
 
@@ -91,6 +96,25 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun maybeExactAlarm() {
             runOnUiThread { releaseExactAlarm() }
+        }
+
+        /** True when the system already lets the app use the battery
+         *  without restrictions, so no guidance is ever shown. */
+        @JavascriptInterface
+        fun isBatteryUnrestricted(): Boolean = this@MainActivity.isBatteryUnrestricted()
+
+        /** Clear button in the in-app guidance: open this app's battery
+         *  settings directly (no address is ever shown to the user). */
+        @JavascriptInterface
+        fun openBatterySettings() {
+            runOnUiThread { this@MainActivity.openBatterySettings() }
+        }
+
+        /** User tapped «لاحقًا»: guidance is done for this opening, so
+         *  anything held behind it (exact-alarm settings) may proceed. */
+        @JavascriptInterface
+        fun batteryGuidanceDone() {
+            runOnUiThread { finishBatteryGuidance() }
         }
     }
 
@@ -198,9 +222,22 @@ class MainActivity : Activity() {
         root.setBackgroundColor(Color.parseColor("#f8f2e2"))
         root.addView(web, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // Pad the TOP only. Padding the bottom too left a big blank band
+        // under the bottom-menu labels (the page ended above the phone
+        // buttons and the root colour showed below the menu). Instead the
+        // page runs to the real bottom edge and receives the bottom inset
+        // as --safe-bottom, so the menu itself absorbs exactly the safe
+        // area and nothing more.
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            v.setPadding(bars.left, bars.top, bars.right, 0)
+            val density = resources.displayMetrics.density
+            val safeBottomDp = (bars.bottom / density).toInt()
+            if (::web.isInitialized) {
+                web.evaluateJavascript(
+                    "document.documentElement.style.setProperty('--safe-bottom','" +
+                        safeBottomDp + "px')", null)
+            }
             insets
         }
         setContentView(root)
@@ -216,7 +253,14 @@ class MainActivity : Activity() {
         }
         openAdhkarIfRequested(intent)
         web.loadUrl("file:///android_asset/index.html")
-
+        // Re-arm the stored schedule immediately on open, before the page
+        // even loads, so the alarms exist even if the app is closed again
+        // seconds later. The page then refreshes the list as usual.
+        try {
+            val stored = getSharedPreferences("adhan", Context.MODE_PRIVATE)
+                .getString("list", null)
+            if (stored != null) Scheduler.scheduleAll(this, stored)
+        } catch (e: Exception) { }
         // One combined permission request. Separate back-to-back requests
         // (and jumping to exact-alarm settings) cancelled each other, so
         // location never activated.
@@ -231,13 +275,20 @@ class MainActivity : Activity() {
             wanted.add(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
         if (wanted.isNotEmpty()) {
+            // Battery guidance waits until this combined notification +
+            // location request has finished (see onRequestPermissionsResult).
             requestPermissions(wanted.toTypedArray(), REQ_STARTUP)
         } else if (hasLocationPermission()) {
-            // Permission already granted: the page auto-detects the city on
-            // load; don't jump to exact-alarm settings in the middle of it.
+            // Permissions already settled on an earlier opening: the page
+            // auto-detects the city on load; don't jump to exact-alarm
+            // settings in the middle of it, and show the battery guidance
+            // (only if not already unrestricted) once the page is up.
             deferExactAlarm()
+            queueBatteryGuidance(1600)
         } else {
-            maybeExactAlarmSettings()
+            pendingExactAlarm = true
+            queueBatteryGuidance(1600)
+            if (!batteryGuidancePending) releaseExactAlarm()
         }
     }
 
@@ -247,9 +298,100 @@ class MainActivity : Activity() {
     }
 
     private fun releaseExactAlarm() {
+        // Never jump to exact-alarm settings over the battery guidance
+        // while the user is still reading it.
+        if (batteryGuidancePending) return
         if (!pendingExactAlarm) return
         pendingExactAlarm = false
         maybeExactAlarmSettings()
+    }
+
+    private fun isBatteryUnrestricted(): Boolean {
+        return try {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            pm.isIgnoringBatteryOptimizations(packageName)
+        } catch (e: Exception) { false }
+    }
+
+    /** HONOR/Huawei-style battery managers kill closed apps and can stop
+     *  the adhan even though setAlarmClock fired. After the notification
+     *  and location permissions have settled, show the elegant in-app
+     *  guidance explaining unrestricted battery use — once per opening,
+     *  and never at all when the exemption is already granted. */
+    private fun queueBatteryGuidance(delayMs: Long) {
+        if (batteryGuidanceQueued) return
+        if (isBatteryUnrestricted()) return
+        batteryGuidanceQueued = true
+        batteryGuidancePending = true
+        batteryGuidanceAttempts = 0
+        handler.postDelayed({ tryShowBatteryGuidance() }, delayMs)
+    }
+
+    private fun tryShowBatteryGuidance() {
+        if (!batteryGuidancePending) return
+        if (isBatteryUnrestricted()) { finishBatteryGuidance(); return }
+        batteryGuidanceAttempts++
+        web.evaluateJavascript(
+            "window.showBatteryGuidance?window.showBatteryGuidance():false"
+        ) { value ->
+            if (value != null && value.contains("true")) {
+                // Guidance is on screen; it stays pending until the user
+                // taps «فتح إعدادات البطارية» or «لاحقًا».
+            } else if (batteryGuidanceAttempts < 12) {
+                // Page not ready yet; keep trying briefly.
+                handler.postDelayed({ tryShowBatteryGuidance() }, 700)
+            } else {
+                // Never block the rest of startup forever.
+                finishBatteryGuidance()
+            }
+        }
+    }
+
+    private fun openBatterySettings() {
+        batterySettingsOpened = true
+        try {
+            startActivity(Intent(
+                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:$packageName")))
+        } catch (e: Exception) {
+            try {
+                startActivity(Intent(
+                    Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (e2: Exception) {
+                try {
+                    startActivity(Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:$packageName")))
+                } catch (e3: Exception) {
+                    batterySettingsOpened = false
+                    finishBatteryGuidance()
+                }
+            }
+        }
+    }
+
+    private fun finishBatteryGuidance() {
+        batteryGuidancePending = false
+        batterySettingsOpened = false
+        releaseExactAlarm()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Back from the battery settings the guidance opened (or the
+        // exemption was granted some other way): close the guidance for
+        // this opening instead of showing it again.
+        if (batterySettingsOpened ||
+            (batteryGuidancePending && isBatteryUnrestricted())) {
+            handler.postDelayed({
+                if (::web.isInitialized) {
+                    web.evaluateJavascript(
+                        "window.hideBatteryGuidance&&window.hideBatteryGuidance()",
+                        null)
+                }
+                finishBatteryGuidance()
+            }, 400)
+        }
     }
 
     private fun maybeExactAlarmSettings() {
@@ -274,6 +416,9 @@ class MainActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_STARTUP) {
+            // Notification + location permissions have now settled:
+            // the battery guidance comes next.
+            queueBatteryGuidance(1200)
             if (hasLocationPermission()) {
                 // City changes by itself the moment permission is granted:
                 // tell the page, which auto-locates unless a city was
@@ -286,7 +431,8 @@ class MainActivity : Activity() {
                     if (value == null || value.contains("skip")) releaseExactAlarm()
                 }
             } else {
-                maybeExactAlarmSettings()
+                pendingExactAlarm = true
+                if (!batteryGuidancePending) releaseExactAlarm()
             }
         }
         if (requestCode == REQ_LOCATION && pendingLocation) {
