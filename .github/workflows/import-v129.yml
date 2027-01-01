@@ -1,0 +1,58 @@
+name: Import v1.2.9
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Extract and replace
+        run: |
+          set -euxo pipefail
+          unzip -l almuezzin-asaad-v1.2.9.zip
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q almuezzin-asaad-v1.2.9.zip -d /tmp/pkg
+          SRC=/tmp/pkg
+          if [ ! -f "$SRC/index.html" ]; then
+            FOUND=$(find /tmp/pkg -maxdepth 3 -name index.html | head -n 1)
+            test -n "$FOUND"
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "SRC=$SRC"
+          find "$SRC" -type f | sort
+          test -f "$SRC/index.html"
+          test -f "$SRC/admin.html"
+          test -f "$SRC/README.md"
+          test -f "$SRC/.github/workflows/build.yml"
+          test -f "$SRC/android/app/build.gradle"
+          test -f "$SRC/android/app/src/main/AndroidManifest.xml"
+          test -f "$SRC/android/app/src/main/assets/index.html"
+          test -f "$SRC/android/app/src/main/assets/adhan.mp3"
+          test -f "$SRC/android/app/src/main/res/raw/adhan.mp3"
+          grep -E 'versionCode[[:space:]]+30([^0-9]|$)' "$SRC/android/app/build.gradle"
+          grep -E 'versionName[[:space:]]+"1.2.9"' "$SRC/android/app/build.gradle"
+          echo '===NEW BUILD YML START==='
+          cat "$SRC/.github/workflows/build.yml"
+          echo '===NEW BUILD YML END==='
+          if cmp -s "$SRC/.github/workflows/build.yml" .github/workflows/build.yml; then
+            echo 'BUILD_YML_SAME'
+          else
+            echo 'BUILD_YML_DIFFERENT'
+            diff -u .github/workflows/build.yml "$SRC/.github/workflows/build.yml" || true
+          fi
+          cp "$SRC/index.html" index.html
+          cp "$SRC/admin.html" admin.html
+          cp "$SRC/README.md" README.md
+          rm -rf android
+          cp -a "$SRC/android" android
+          rm -f almuezzin-asaad-v1.2.9.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A index.html admin.html README.md android almuezzin-asaad-v1.2.9.zip
+          git status --short
+          git commit -m 'release: المؤذن أسعد v1.2.9 (30)'
+          git push origin HEAD:main
