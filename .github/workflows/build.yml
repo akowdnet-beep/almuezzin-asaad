@@ -10,6 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack v1.3.7 package
+        if: hashFiles('almuezzin-asaad-v1.3.7.zip') != ''
+        run: |
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q almuezzin-asaad-v1.3.7.zip -d /tmp/pkg
+          find /tmp/pkg -maxdepth 2 -type f | sort
+          grep -q "v1.3.7" /tmp/pkg/index.html
+          grep -q "versionCode 38" /tmp/pkg/android/app/build.gradle
+          cat /tmp/pkg/.github/workflows/build.yml
+          cp /tmp/pkg/index.html /tmp/pkg/admin.html /tmp/pkg/README.md /tmp/pkg/BROWSER-STEPS.md /tmp/pkg/icon-512.png /tmp/pkg/adhan.mp3 .
+          rm -rf android && cp -R /tmp/pkg/android android
+          rm almuezzin-asaad-v1.3.7.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Release v1.3.7 (38)"
+          git push
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
