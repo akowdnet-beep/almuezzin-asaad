@@ -10,6 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack v1.3.3 package
+        if: hashFiles('almuezzin-asaad-v1.3.3.zip') != ''
+        run: |
+          set -e
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q almuezzin-asaad-v1.3.3.zip -d /tmp/pkg
+          test -f /tmp/pkg/index.html
+          test -f /tmp/pkg/admin.html
+          test -f /tmp/pkg/README.md
+          test -f /tmp/pkg/BROWSER-STEPS.md
+          test -f /tmp/pkg/adhan.mp3
+          test -f /tmp/pkg/icon-512.png
+          test -d /tmp/pkg/android
+          grep -Rq "versionName.*1.3.3" /tmp/pkg/android
+          grep -Rq "versionCode.*34" /tmp/pkg/android
+          rm -rf android index.html admin.html README.md BROWSER-STEPS.md adhan.mp3 icon-512.png almuezzin-asaad-v1.3.3.zip
+          cp /tmp/pkg/index.html /tmp/pkg/admin.html /tmp/pkg/README.md /tmp/pkg/BROWSER-STEPS.md /tmp/pkg/adhan.mp3 /tmp/pkg/icon-512.png .
+          cp -a /tmp/pkg/android .
+          find android -path "*/res/drawable/ic_stat_asaad.xml" -delete
+          test -z "$(find android -path '*/res/drawable/ic_stat_asaad.xml' -print)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- index.html admin.html README.md BROWSER-STEPS.md adhan.mp3 icon-512.png android almuezzin-asaad-v1.3.3.zip
+          git commit -m "Release v1.3.3 (34)"
+          git push origin HEAD:main
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
